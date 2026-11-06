@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Sync Python dependencies
+        run: uv sync --locked
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install UI dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generated types are up to date
+        run: make gen-types && git diff --exit-code
+
+      - name: Lint
+        run: make lint
+
+      - name: Test
+        run: make test
+
+      - name: Quick run and report reproduction
+        run: |
+          RUN_LOG="$(mktemp)"
+          uv run delegbench run \
+            --preset quick \
+            --systems vdap,rfc8693,macaroon,biscuit,capweave,a1,aip_reimpl \
+            --suites ed25519,mldsa65,hybrid-ed25519-mldsa65 \
+            --seed 0 --n-seeds 1 --depth 2 --fan-out 2 \
+            --narrowing-strategy uniform --attack-mode all \
+            --include-adaptive --adaptive-budgets 10,100 \
+            --results-dir results | tee "$RUN_LOG"
+          RUN_ID="$(sed -n 's/^run_id: //p' "$RUN_LOG")"
+          test -n "$RUN_ID"
+          uv run delegbench report "$RUN_ID" --results-dir results
+          test -s "results/$RUN_ID/report/tables/detection_by_attack.tex"
+          test -s "results/$RUN_ID/report/tables/false_denial.tex"
+          test -s "results/$RUN_ID/report/tables/latency_by_depth.tex"
+          test -s "results/$RUN_ID/report/tables/token_size_by_depth.tex"
+          test -s "results/$RUN_ID/report/figures/detection_heatmap.svg"
+          test -s "results/$RUN_ID/report/REPRODUCE.md"
+          test -s "results/$RUN_ID/report/THREATS_TO_VALIDITY.md"
