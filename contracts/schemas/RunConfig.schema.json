@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "AttackToggles": {
+      "additionalProperties": false,
+      "description": "Which attacks a run executes, including adaptive search budgets.",
+      "properties": {
+        "adaptive_budgets": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Adaptive Budgets",
+          "type": "array"
+        },
+        "include_adaptive": {
+          "default": false,
+          "title": "Include Adaptive",
+          "type": "boolean"
+        },
+        "include_post_freeze": {
+          "default": false,
+          "title": "Include Post Freeze",
+          "type": "boolean"
+        },
+        "mode": {
+          "default": "all",
+          "enum": [
+            "all",
+            "selected",
+            "none"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "selected": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selected",
+          "type": "array"
+        }
+      },
+      "title": "AttackToggles",
+      "type": "object"
+    },
+    "WorkloadPreset": {
+      "enum": [
+        "quick",
+        "standard",
+        "full",
+        "custom"
+      ],
+      "title": "WorkloadPreset",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Complete, reproducible configuration for one harness run.",
+  "properties": {
+    "attack_toggles": {
+      "$ref": "#/$defs/AttackToggles"
+    },
+    "depth": {
+      "default": 4,
+      "maximum": 16,
+      "minimum": 1,
+      "title": "Depth",
+      "type": "integer"
+    },
+    "fan_out": {
+      "default": 3,
+      "maximum": 10,
+      "minimum": 1,
+      "title": "Fan Out",
+      "type": "integer"
+    },
+    "n_seeds": {
+      "default": 5,
+      "minimum": 1,
+      "title": "N Seeds",
+      "type": "integer"
+    },
+    "narrowing_strategy": {
+      "default": "uniform",
+      "enum": [
+        "uniform",
+        "skewed",
+        "adversarially_tight"
+      ],
+      "title": "Narrowing Strategy",
+      "type": "string"
+    },
+    "seed": {
+      "default": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "suites": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Suites",
+      "type": "array"
+    },
+    "systems": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Systems",
+      "type": "array"
+    },
+    "workload_preset": {
+      "$ref": "#/$defs/WorkloadPreset",
+      "default": "standard"
+    }
+  },
+  "required": [
+    "systems",
+    "suites"
+  ],
+  "title": "RunConfig",
+  "type": "object"
+}

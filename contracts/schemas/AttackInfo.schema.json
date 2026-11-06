@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "AttackClassId": {
+      "enum": [
+        "scope_widening",
+        "caveat_stripping",
+        "forged_signature",
+        "replay",
+        "chain_splicing",
+        "link_reordering",
+        "confused_deputy",
+        "use_after_revoke",
+        "depth_abuse",
+        "stolen_token_no_key",
+        "expiry_edge",
+        "toctou",
+        "suite_downgrade",
+        "cross_layer_mcp_to_a2a",
+        "semantic_fragmentation"
+      ],
+      "title": "AttackClassId",
+      "type": "string"
+    },
+    "Capability": {
+      "enum": [
+        "attenuation",
+        "chain_binding",
+        "proof_of_possession",
+        "replay_protection",
+        "revocation",
+        "pqc",
+        "offline_verify",
+        "aggregate_policy",
+        "downgrade_protection"
+      ],
+      "title": "Capability",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Metadata for one concrete attack id, grouped into one of the 15 attack classes.",
+  "properties": {
+    "applicable_to": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Applicable To",
+      "type": "array"
+    },
+    "class_id": {
+      "$ref": "#/$defs/AttackClassId"
+    },
+    "class_number": {
+      "maximum": 15,
+      "minimum": 1,
+      "title": "Class Number",
+      "type": "integer"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "expected_secure_outcome": {
+      "const": "deny",
+      "default": "deny",
+      "title": "Expected Secure Outcome",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "post_freeze": {
+      "default": false,
+      "title": "Post Freeze",
+      "type": "boolean"
+    },
+    "required_defense_cap": {
+      "$ref": "#/$defs/Capability"
+    }
+  },
+  "required": [
+    "id",
+    "class_id",
+    "class_number",
+    "description",
+    "required_defense_cap"
+  ],
+  "title": "AttackInfo",
+  "type": "object"
+}

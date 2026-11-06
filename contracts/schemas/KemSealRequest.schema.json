@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "aad_b64": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aad B64"
+    },
+    "plaintext_b64": {
+      "title": "Plaintext B64",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plaintext_b64"
+  ],
+  "title": "KemSealRequest",
+  "type": "object"
+}

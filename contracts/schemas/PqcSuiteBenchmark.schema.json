@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "KeySizes": {
+      "additionalProperties": false,
+      "properties": {
+        "pk_bytes": {
+          "minimum": 0,
+          "title": "Pk Bytes",
+          "type": "integer"
+        },
+        "sig_bytes": {
+          "minimum": 0,
+          "title": "Sig Bytes",
+          "type": "integer"
+        },
+        "sk_bytes": {
+          "minimum": 0,
+          "title": "Sk Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pk_bytes",
+        "sk_bytes",
+        "sig_bytes"
+      ],
+      "title": "KeySizes",
+      "type": "object"
+    },
+    "PqcDepthMeasurement": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "per_hop_delta_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Per Hop Delta Bytes"
+        },
+        "token_bytes": {
+          "minimum": 0,
+          "title": "Token Bytes",
+          "type": "integer"
+        },
+        "verify_p50_ns": {
+          "minimum": 0,
+          "title": "Verify P50 Ns",
+          "type": "number"
+        },
+        "verify_p99_ns": {
+          "minimum": 0,
+          "title": "Verify P99 Ns",
+          "type": "number"
+        }
+      },
+      "required": [
+        "depth",
+        "token_bytes",
+        "verify_p50_ns",
+        "verify_p99_ns",
+        "n"
+      ],
+      "title": "PqcDepthMeasurement",
+      "type": "object"
+    },
+    "PqcSuiteTimings": {
+      "additionalProperties": false,
+      "properties": {
+        "keygen": {
+          "$ref": "#/$defs/TimingStats"
+        },
+        "sign": {
+          "$ref": "#/$defs/TimingStats"
+        },
+        "verify": {
+          "$ref": "#/$defs/TimingStats"
+        }
+      },
+      "required": [
+        "keygen",
+        "sign",
+        "verify"
+      ],
+      "title": "PqcSuiteTimings",
+      "type": "object"
+    },
+    "TimingStats": {
+      "additionalProperties": false,
+      "properties": {
+        "iterations": {
+          "minimum": 1,
+          "title": "Iterations",
+          "type": "integer"
+        },
+        "mean_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Ns"
+        },
+        "median_ns": {
+          "minimum": 0,
+          "title": "Median Ns",
+          "type": "number"
+        },
+        "p99_ns": {
+          "minimum": 0,
+          "title": "P99 Ns",
+          "type": "number"
+        }
+      },
+      "required": [
+        "median_ns",
+        "p99_ns",
+        "iterations"
+      ],
+      "title": "TimingStats",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "sizes": {
+      "$ref": "#/$defs/KeySizes"
+    },
+    "suite_id": {
+      "title": "Suite Id",
+      "type": "string"
+    },
+    "timings": {
+      "$ref": "#/$defs/PqcSuiteTimings"
+    },
+    "token_growth_by_depth": {
+      "items": {
+        "$ref": "#/$defs/PqcDepthMeasurement"
+      },
+      "title": "Token Growth By Depth",
+      "type": "array"
+    },
+    "verifications_per_second": {
+      "minimum": 0,
+      "title": "Verifications Per Second",
+      "type": "number"
+    }
+  },
+  "required": [
+    "suite_id",
+    "sizes",
+    "timings",
+    "verifications_per_second"
+  ],
+  "title": "PqcSuiteBenchmark",
+  "type": "object"
+}

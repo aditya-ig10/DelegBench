@@ -1,0 +1,4153 @@
+{
+  "components": {
+    "schemas": {
+      "Action": {
+        "enum": [
+          "read",
+          "write",
+          "delete",
+          "invoke"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "AdaptiveCurve": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/AdaptiveCurvePoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "suite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suite"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system"
+        ],
+        "title": "AdaptiveCurve",
+        "type": "object"
+      },
+      "AdaptiveCurvePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "minimum": 0.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "queries": {
+            "minimum": 1.0,
+            "title": "Queries",
+            "type": "integer"
+          },
+          "strategy_breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/AdaptiveStrategyBreakdown"
+            },
+            "title": "Strategy Breakdown",
+            "type": "array"
+          },
+          "success": {
+            "$ref": "#/components/schemas/RateEstimate"
+          }
+        },
+        "required": [
+          "queries",
+          "attempts",
+          "success"
+        ],
+        "title": "AdaptiveCurvePoint",
+        "type": "object"
+      },
+      "AdaptiveStrategyBreakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "minimum": 0.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "strategy": {
+            "title": "Strategy",
+            "type": "string"
+          },
+          "success": {
+            "$ref": "#/components/schemas/RateEstimate"
+          }
+        },
+        "required": [
+          "strategy",
+          "attempts",
+          "success"
+        ],
+        "title": "AdaptiveStrategyBreakdown",
+        "type": "object"
+      },
+      "AgentHandle": {
+        "additionalProperties": false,
+        "description": "Opaque simulated agent identity passed to adapter operations.",
+        "properties": {
+          "agent_id": {
+            "title": "Agent Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent_id"
+        ],
+        "title": "AgentHandle",
+        "type": "object"
+      },
+      "AttackAttempt": {
+        "additionalProperties": false,
+        "description": "A mutated or crafted token plus the request it is replayed against.",
+        "properties": {
+          "attack_id": {
+            "title": "Attack Id",
+            "type": "string"
+          },
+          "attempt_id": {
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Metadata",
+            "type": "object"
+          },
+          "original_token_b64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Token B64"
+          },
+          "request": {
+            "$ref": "#/components/schemas/Request"
+          },
+          "suite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suite"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "token_b64": {
+            "title": "Token B64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "attack_id",
+          "system",
+          "request",
+          "token_b64"
+        ],
+        "title": "AttackAttempt",
+        "type": "object"
+      },
+      "AttackAttemptFeedItem": {
+        "additionalProperties": false,
+        "description": "One attempt in the Attack Lab feed with its verdict and token diff summary.",
+        "properties": {
+          "attack_id": {
+            "title": "Attack Id",
+            "type": "string"
+          },
+          "attempt_id": {
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "budget_queries": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Budget Queries"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "oracle_label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OracleLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "original_token_b64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Original Token B64"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason Code"
+          },
+          "request": {
+            "$ref": "#/components/schemas/Request"
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Strategy"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "token_b64": {
+            "title": "Token B64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "attack_id",
+          "system",
+          "request",
+          "token_b64"
+        ],
+        "title": "AttackAttemptFeedItem",
+        "type": "object"
+      },
+      "AttackClassId": {
+        "enum": [
+          "scope_widening",
+          "caveat_stripping",
+          "forged_signature",
+          "replay",
+          "chain_splicing",
+          "link_reordering",
+          "confused_deputy",
+          "use_after_revoke",
+          "depth_abuse",
+          "stolen_token_no_key",
+          "expiry_edge",
+          "toctou",
+          "suite_downgrade",
+          "cross_layer_mcp_to_a2a",
+          "semantic_fragmentation"
+        ],
+        "title": "AttackClassId",
+        "type": "string"
+      },
+      "AttackDetectionMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "all_attacks": {
+            "$ref": "#/components/schemas/RateEstimate"
+          },
+          "attack_id": {
+            "title": "Attack Id",
+            "type": "string"
+          },
+          "cap_claimed": {
+            "title": "Cap Claimed",
+            "type": "boolean"
+          },
+          "class_id": {
+            "$ref": "#/components/schemas/AttackClassId"
+          },
+          "in_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required_defense_cap": {
+            "$ref": "#/components/schemas/Capability"
+          }
+        },
+        "required": [
+          "attack_id",
+          "class_id",
+          "required_defense_cap",
+          "cap_claimed",
+          "all_attacks"
+        ],
+        "title": "AttackDetectionMetric",
+        "type": "object"
+      },
+      "AttackInfo": {
+        "additionalProperties": false,
+        "description": "Metadata for one concrete attack id, grouped into one of the 15 attack classes.",
+        "properties": {
+          "applicable_to": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applicable To",
+            "type": "array"
+          },
+          "class_id": {
+            "$ref": "#/components/schemas/AttackClassId"
+          },
+          "class_number": {
+            "maximum": 15.0,
+            "minimum": 1.0,
+            "title": "Class Number",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "expected_secure_outcome": {
+            "const": "deny",
+            "default": "deny",
+            "title": "Expected Secure Outcome",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "post_freeze": {
+            "default": false,
+            "title": "Post Freeze",
+            "type": "boolean"
+          },
+          "required_defense_cap": {
+            "$ref": "#/components/schemas/Capability"
+          }
+        },
+        "required": [
+          "id",
+          "class_id",
+          "class_number",
+          "description",
+          "required_defense_cap"
+        ],
+        "title": "AttackInfo",
+        "type": "object"
+      },
+      "AttackListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "attacks": {
+            "items": {
+              "$ref": "#/components/schemas/AttackInfo"
+            },
+            "title": "Attacks",
+            "type": "array"
+          },
+          "class_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Class Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "attacks",
+          "class_ids"
+        ],
+        "title": "AttackListResponse",
+        "type": "object"
+      },
+      "AttackReplayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "$ref": "#/components/schemas/AttackAttempt"
+          },
+          "suite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suite"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "attempt"
+        ],
+        "title": "AttackReplayRequest",
+        "type": "object"
+      },
+      "AttackReplayResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "latency_ns": {
+            "minimum": 0.0,
+            "title": "Latency Ns",
+            "type": "integer"
+          },
+          "oracle_label": {
+            "$ref": "#/components/schemas/OracleLabel"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          }
+        },
+        "required": [
+          "decision",
+          "oracle_label",
+          "outcome",
+          "latency_ns"
+        ],
+        "title": "AttackReplayResponse",
+        "type": "object"
+      },
+      "AttackToggles": {
+        "additionalProperties": false,
+        "description": "Which attacks a run executes, including adaptive search budgets.",
+        "properties": {
+          "adaptive_budgets": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Adaptive Budgets",
+            "type": "array"
+          },
+          "include_adaptive": {
+            "default": false,
+            "title": "Include Adaptive",
+            "type": "boolean"
+          },
+          "include_post_freeze": {
+            "default": false,
+            "title": "Include Post Freeze",
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "all",
+            "enum": [
+              "all",
+              "selected",
+              "none"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "selected": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Selected",
+            "type": "array"
+          }
+        },
+        "title": "AttackToggles",
+        "type": "object"
+      },
+      "AuditCompleteness": {
+        "additionalProperties": false,
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "ratio": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ratio",
+            "type": "number"
+          },
+          "reconstructable_chains": {
+            "minimum": 0.0,
+            "title": "Reconstructable Chains",
+            "type": "integer"
+          },
+          "total_chains": {
+            "minimum": 0.0,
+            "title": "Total Chains",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "complete",
+          "reconstructable_chains",
+          "total_chains",
+          "ratio"
+        ],
+        "title": "AuditCompleteness",
+        "type": "object"
+      },
+      "BundleFile": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "enum": [
+              "json",
+              "ndjson",
+              "parquet"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "minimum": 0,
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "format",
+          "size_bytes"
+        ],
+        "title": "BundleFile",
+        "type": "object"
+      },
+      "Capability": {
+        "enum": [
+          "attenuation",
+          "chain_binding",
+          "proof_of_possession",
+          "replay_protection",
+          "revocation",
+          "pqc",
+          "offline_verify",
+          "aggregate_policy",
+          "downgrade_protection"
+        ],
+        "title": "Capability",
+        "type": "string"
+      },
+      "CaveatChange": {
+        "additionalProperties": false,
+        "properties": {
+          "child": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CaveatChange",
+        "type": "object"
+      },
+      "Decision": {
+        "additionalProperties": false,
+        "description": "Gateway verdict returned by `Adapter.invoke`.",
+        "properties": {
+          "allow": {
+            "title": "Allow",
+            "type": "boolean"
+          },
+          "reason_code": {
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "trace": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trace",
+            "type": "array"
+          }
+        },
+        "required": [
+          "allow",
+          "reason_code",
+          "trace"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
+      "DecisionPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "DecisionPage",
+        "type": "object"
+      },
+      "DecisionRecord": {
+        "additionalProperties": false,
+        "description": "One evaluated request, the atom of metrics, decisions files and attack scoring.",
+        "properties": {
+          "attack_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attack Id"
+          },
+          "budget_queries": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Queries"
+          },
+          "chain_depth": {
+            "minimum": 0.0,
+            "title": "Chain Depth",
+            "type": "integer"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionValue"
+          },
+          "latency_ns": {
+            "minimum": 0.0,
+            "title": "Latency Ns",
+            "type": "integer"
+          },
+          "link_bytes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Link Bytes",
+            "type": "array"
+          },
+          "oracle_label": {
+            "$ref": "#/components/schemas/OracleLabel"
+          },
+          "reason_code": {
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategy"
+          },
+          "suite": {
+            "title": "Suite",
+            "type": "string"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "token_bytes": {
+            "minimum": 0.0,
+            "title": "Token Bytes",
+            "type": "integer"
+          },
+          "workload_case": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workload Case"
+          }
+        },
+        "required": [
+          "request_id",
+          "system",
+          "suite",
+          "oracle_label",
+          "decision",
+          "reason_code",
+          "latency_ns",
+          "token_bytes",
+          "chain_depth"
+        ],
+        "title": "DecisionRecord",
+        "type": "object"
+      },
+      "DecisionValue": {
+        "enum": [
+          "allow",
+          "deny",
+          "na"
+        ],
+        "title": "DecisionValue",
+        "type": "string"
+      },
+      "EdgeCaseFalseDenial": {
+        "additionalProperties": false,
+        "properties": {
+          "false_denial": {
+            "$ref": "#/components/schemas/RateEstimate"
+          },
+          "workload_case": {
+            "title": "Workload Case",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workload_case",
+          "false_denial"
+        ],
+        "title": "EdgeCaseFalseDenial",
+        "type": "object"
+      },
+      "EnvInfo": {
+        "additionalProperties": false,
+        "description": "Contents of `results/<run_id>/env.json` and GET /env.",
+        "properties": {
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "git_dirty": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Dirty"
+          },
+          "hardware": {
+            "$ref": "#/components/schemas/HardwareInfo"
+          },
+          "kem_mechanisms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kem Mechanisms",
+            "type": "array"
+          },
+          "liboqs_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liboqs Version"
+          },
+          "libraries": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Libraries",
+            "type": "object"
+          },
+          "os": {
+            "title": "Os",
+            "type": "string"
+          },
+          "os_release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Os Release"
+          },
+          "platform_arch": {
+            "title": "Platform Arch",
+            "type": "string"
+          },
+          "pqc_backend": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pqc Backend"
+          },
+          "pqc_suites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pqc Suites",
+            "type": "array"
+          },
+          "profile": {
+            "default": "host",
+            "enum": [
+              "host",
+              "edge"
+            ],
+            "title": "Profile",
+            "type": "string"
+          },
+          "python_implementation": {
+            "title": "Python Implementation",
+            "type": "string"
+          },
+          "python_version": {
+            "title": "Python Version",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "sig_mechanisms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sig Mechanisms",
+            "type": "array"
+          },
+          "simulated": {
+            "const": true,
+            "default": true,
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "os",
+          "python_version",
+          "python_implementation",
+          "platform_arch",
+          "hardware"
+        ],
+        "title": "EnvInfo",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Event": {
+        "additionalProperties": false,
+        "description": "One line of `events.ndjson` and one SSE data frame.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Payload",
+            "type": "object"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "seq": {
+            "minimum": 0,
+            "title": "Seq",
+            "type": "integer"
+          },
+          "t_sim": {
+            "title": "T Sim",
+            "type": "number"
+          },
+          "t_wall_ns": {
+            "minimum": 0,
+            "title": "T Wall Ns",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "run_id",
+          "seq",
+          "t_sim",
+          "t_wall_ns",
+          "type",
+          "actor"
+        ],
+        "title": "Event",
+        "type": "object"
+      },
+      "EventType": {
+        "enum": [
+          "token_issued",
+          "delegated",
+          "invoke",
+          "decision",
+          "revoked",
+          "attack_attempt",
+          "alert",
+          "run_started",
+          "run_finished"
+        ],
+        "title": "EventType",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HardwareInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "cpu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpu"
+          },
+          "logical_cores": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logical Cores"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "memory_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memory Bytes"
+          },
+          "physical_cores": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Cores"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          }
+        },
+        "title": "HardwareInfo",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "simulated": {
+            "const": true,
+            "default": true,
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "KemBenchmark": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "decapsulate": {
+            "$ref": "#/components/schemas/TimingStats"
+          },
+          "encapsulate": {
+            "$ref": "#/components/schemas/TimingStats"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimingStats"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimingStats"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/KemSizes"
+          }
+        },
+        "required": [
+          "name",
+          "components",
+          "sizes",
+          "encapsulate",
+          "decapsulate"
+        ],
+        "title": "KemBenchmark",
+        "type": "object"
+      },
+      "KemSealRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "aad_b64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aad B64"
+          },
+          "plaintext_b64": {
+            "title": "Plaintext B64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plaintext_b64"
+        ],
+        "title": "KemSealRequest",
+        "type": "object"
+      },
+      "KemSealResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "aead_ciphertext_bytes": {
+            "minimum": 0.0,
+            "title": "Aead Ciphertext Bytes",
+            "type": "integer"
+          },
+          "blob_b64": {
+            "title": "Blob B64",
+            "type": "string"
+          },
+          "blob_bytes": {
+            "minimum": 0.0,
+            "title": "Blob Bytes",
+            "type": "integer"
+          },
+          "components": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "mlkem_ciphertext_bytes": {
+            "minimum": 0.0,
+            "title": "Mlkem Ciphertext Bytes",
+            "type": "integer"
+          },
+          "x25519_share_bytes": {
+            "minimum": 0.0,
+            "title": "X25519 Share Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "blob_b64",
+          "blob_bytes",
+          "x25519_share_bytes",
+          "mlkem_ciphertext_bytes",
+          "aead_ciphertext_bytes"
+        ],
+        "title": "KemSealResponse",
+        "type": "object"
+      },
+      "KemSizes": {
+        "additionalProperties": false,
+        "properties": {
+          "ciphertext_bytes": {
+            "minimum": 0.0,
+            "title": "Ciphertext Bytes",
+            "type": "integer"
+          },
+          "pk_bytes": {
+            "minimum": 0.0,
+            "title": "Pk Bytes",
+            "type": "integer"
+          },
+          "shared_secret_bytes": {
+            "minimum": 0.0,
+            "title": "Shared Secret Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pk_bytes",
+          "ciphertext_bytes",
+          "shared_secret_bytes"
+        ],
+        "title": "KemSizes",
+        "type": "object"
+      },
+      "KeySizes": {
+        "additionalProperties": false,
+        "properties": {
+          "pk_bytes": {
+            "minimum": 0.0,
+            "title": "Pk Bytes",
+            "type": "integer"
+          },
+          "sig_bytes": {
+            "minimum": 0.0,
+            "title": "Sig Bytes",
+            "type": "integer"
+          },
+          "sk_bytes": {
+            "minimum": 0.0,
+            "title": "Sk Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pk_bytes",
+          "sk_bytes",
+          "sig_bytes"
+        ],
+        "title": "KeySizes",
+        "type": "object"
+      },
+      "LatencyByDepth": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "minimum": 0.0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "n": {
+            "minimum": 0.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "p50_ns": {
+            "minimum": 0.0,
+            "title": "P50 Ns",
+            "type": "number"
+          },
+          "p95_ns": {
+            "minimum": 0.0,
+            "title": "P95 Ns",
+            "type": "number"
+          },
+          "p99_ci_high_ns": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P99 Ci High Ns"
+          },
+          "p99_ci_low_ns": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P99 Ci Low Ns"
+          },
+          "p99_ns": {
+            "minimum": 0.0,
+            "title": "P99 Ns",
+            "type": "number"
+          },
+          "suite": {
+            "title": "Suite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite",
+          "depth",
+          "n",
+          "p50_ns",
+          "p95_ns",
+          "p99_ns"
+        ],
+        "title": "LatencyByDepth",
+        "type": "object"
+      },
+      "OracleLabel": {
+        "enum": [
+          "authorized",
+          "unauthorized"
+        ],
+        "title": "OracleLabel",
+        "type": "string"
+      },
+      "Outcome": {
+        "enum": [
+          "TP",
+          "FN",
+          "FP",
+          "TN",
+          "NA"
+        ],
+        "title": "Outcome",
+        "type": "string"
+      },
+      "PqcBenchmarkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "iterations": {
+            "default": 1000,
+            "minimum": 1.0,
+            "title": "Iterations",
+            "type": "integer"
+          },
+          "max_depth": {
+            "default": 16,
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Max Depth",
+            "type": "integer"
+          },
+          "profile": {
+            "default": "host",
+            "enum": [
+              "host",
+              "edge"
+            ],
+            "title": "Profile",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "suites": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suites"
+          },
+          "warmup": {
+            "default": 50,
+            "minimum": 0.0,
+            "title": "Warmup",
+            "type": "integer"
+          }
+        },
+        "title": "PqcBenchmarkRequest",
+        "type": "object"
+      },
+      "PqcBenchmarkResult": {
+        "additionalProperties": false,
+        "properties": {
+          "benchmark_id": {
+            "title": "Benchmark Id",
+            "type": "string"
+          },
+          "env": {
+            "$ref": "#/components/schemas/EnvInfo"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "kem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KemBenchmark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/PqcBenchmarkRequest"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "suites": {
+            "items": {
+              "$ref": "#/components/schemas/PqcSuiteBenchmark"
+            },
+            "title": "Suites",
+            "type": "array"
+          }
+        },
+        "required": [
+          "benchmark_id",
+          "generated_at",
+          "request",
+          "suites",
+          "env"
+        ],
+        "title": "PqcBenchmarkResult",
+        "type": "object"
+      },
+      "PqcComponentKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "title": "Algorithm",
+            "type": "string"
+          },
+          "public_key_b64": {
+            "title": "Public Key B64",
+            "type": "string"
+          },
+          "public_key_bytes": {
+            "minimum": 0.0,
+            "title": "Public Key Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "algorithm",
+          "public_key_b64",
+          "public_key_bytes"
+        ],
+        "title": "PqcComponentKey",
+        "type": "object"
+      },
+      "PqcDepthMeasurement": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "n": {
+            "minimum": 0.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "per_hop_delta_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Hop Delta Bytes"
+          },
+          "token_bytes": {
+            "minimum": 0.0,
+            "title": "Token Bytes",
+            "type": "integer"
+          },
+          "verify_p50_ns": {
+            "minimum": 0.0,
+            "title": "Verify P50 Ns",
+            "type": "number"
+          },
+          "verify_p99_ns": {
+            "minimum": 0.0,
+            "title": "Verify P99 Ns",
+            "type": "number"
+          }
+        },
+        "required": [
+          "depth",
+          "token_bytes",
+          "verify_p50_ns",
+          "verify_p99_ns",
+          "n"
+        ],
+        "title": "PqcDepthMeasurement",
+        "type": "object"
+      },
+      "PqcKeygenRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "suite_id": {
+            "title": "Suite Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite_id"
+        ],
+        "title": "PqcKeygenRequest",
+        "type": "object"
+      },
+      "PqcKeygenResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/PqcComponentKey"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "string"
+          },
+          "public_key_b64": {
+            "title": "Public Key B64",
+            "type": "string"
+          },
+          "public_key_bytes": {
+            "minimum": 0.0,
+            "title": "Public Key Bytes",
+            "type": "integer"
+          },
+          "suite_id": {
+            "title": "Suite Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "suite_id",
+          "public_key_b64",
+          "public_key_bytes"
+        ],
+        "title": "PqcKeygenResponse",
+        "type": "object"
+      },
+      "PqcSignRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "domain_tag": {
+            "default": "DELEGBENCH/v1/delegation-link",
+            "title": "Domain Tag",
+            "type": "string"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "string"
+          },
+          "payload_b64": {
+            "title": "Payload B64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "payload_b64"
+        ],
+        "title": "PqcSignRequest",
+        "type": "object"
+      },
+      "PqcSignResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/SignatureComponent"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "domain_tag": {
+            "title": "Domain Tag",
+            "type": "string"
+          },
+          "signature_b64": {
+            "title": "Signature B64",
+            "type": "string"
+          },
+          "signature_bytes": {
+            "minimum": 0.0,
+            "title": "Signature Bytes",
+            "type": "integer"
+          },
+          "signed_message_b64": {
+            "title": "Signed Message B64",
+            "type": "string"
+          },
+          "suite_id": {
+            "title": "Suite Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite_id",
+          "domain_tag",
+          "signed_message_b64",
+          "signature_b64",
+          "signature_bytes"
+        ],
+        "title": "PqcSignResponse",
+        "type": "object"
+      },
+      "PqcSuiteBenchmark": {
+        "additionalProperties": false,
+        "properties": {
+          "sizes": {
+            "$ref": "#/components/schemas/KeySizes"
+          },
+          "suite_id": {
+            "title": "Suite Id",
+            "type": "string"
+          },
+          "timings": {
+            "$ref": "#/components/schemas/PqcSuiteTimings"
+          },
+          "token_growth_by_depth": {
+            "items": {
+              "$ref": "#/components/schemas/PqcDepthMeasurement"
+            },
+            "title": "Token Growth By Depth",
+            "type": "array"
+          },
+          "verifications_per_second": {
+            "minimum": 0.0,
+            "title": "Verifications Per Second",
+            "type": "number"
+          }
+        },
+        "required": [
+          "suite_id",
+          "sizes",
+          "timings",
+          "verifications_per_second"
+        ],
+        "title": "PqcSuiteBenchmark",
+        "type": "object"
+      },
+      "PqcSuiteInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "default": true,
+            "title": "Available",
+            "type": "boolean"
+          },
+          "classical": {
+            "title": "Classical",
+            "type": "boolean"
+          },
+          "components": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "hybrid": {
+            "title": "Hybrid",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pk_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pk Bytes"
+          },
+          "pq": {
+            "title": "Pq",
+            "type": "boolean"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "security_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security Level"
+          },
+          "sig_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sig Bytes"
+          },
+          "sk_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sk Bytes"
+          },
+          "standard": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Standard",
+            "type": "array"
+          },
+          "suite_id": {
+            "title": "Suite Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite_id",
+          "name",
+          "components",
+          "purpose",
+          "classical",
+          "pq",
+          "hybrid"
+        ],
+        "title": "PqcSuiteInfo",
+        "type": "object"
+      },
+      "PqcSuiteTimings": {
+        "additionalProperties": false,
+        "properties": {
+          "keygen": {
+            "$ref": "#/components/schemas/TimingStats"
+          },
+          "sign": {
+            "$ref": "#/components/schemas/TimingStats"
+          },
+          "verify": {
+            "$ref": "#/components/schemas/TimingStats"
+          }
+        },
+        "required": [
+          "keygen",
+          "sign",
+          "verify"
+        ],
+        "title": "PqcSuiteTimings",
+        "type": "object"
+      },
+      "PqcSuitesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "default": true,
+            "title": "Available",
+            "type": "boolean"
+          },
+          "backend": {
+            "title": "Backend",
+            "type": "string"
+          },
+          "liboqs_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liboqs Version"
+          },
+          "suites": {
+            "items": {
+              "$ref": "#/components/schemas/PqcSuiteInfo"
+            },
+            "title": "Suites",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suites",
+          "backend"
+        ],
+        "title": "PqcSuitesResponse",
+        "type": "object"
+      },
+      "ProtocolInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "default": true,
+            "title": "Available",
+            "type": "boolean"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/Capability"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "is_reference": {
+            "default": false,
+            "title": "Is Reference",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reimplementation": {
+            "title": "Reimplementation",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "reimplementation",
+          "capabilities",
+          "description"
+        ],
+        "title": "ProtocolInfo",
+        "type": "object"
+      },
+      "ProtocolListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "protocols": {
+            "items": {
+              "$ref": "#/components/schemas/ProtocolInfo"
+            },
+            "title": "Protocols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "protocols"
+        ],
+        "title": "ProtocolListResponse",
+        "type": "object"
+      },
+      "Provenance": {
+        "additionalProperties": false,
+        "description": "Data provenance footer fields consumed by the UI and paper exports.",
+        "properties": {
+          "demo_seed": {
+            "default": false,
+            "title": "Demo Seed",
+            "type": "boolean"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "n_decisions": {
+            "minimum": 0.0,
+            "title": "N Decisions",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "simulated": {
+            "const": true,
+            "default": true,
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run_id",
+          "seeds",
+          "n_decisions",
+          "generated_at"
+        ],
+        "title": "Provenance",
+        "type": "object"
+      },
+      "RateEstimate": {
+        "additionalProperties": false,
+        "description": "A rate with counts and an interval. `rate=None` means N/A (not applicable).\n\nFor detection: `successes` = TP (unauthorized request denied), `trials` = attacks.\nFor false denial: `successes` = FP (authorized request denied), `trials` = benign requests.",
+        "properties": {
+          "ci_high": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "ci_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "wilson",
+                  "bootstrap",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Method"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "successes": {
+            "minimum": 0.0,
+            "title": "Successes",
+            "type": "integer"
+          },
+          "trials": {
+            "minimum": 0.0,
+            "title": "Trials",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "successes",
+          "trials"
+        ],
+        "title": "RateEstimate",
+        "type": "object"
+      },
+      "Request": {
+        "additionalProperties": false,
+        "description": "A capability invocation request submitted to a gateway.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "args": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Args",
+            "type": "object"
+          },
+          "audience": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "resource": {
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "resource",
+          "action"
+        ],
+        "title": "Request",
+        "type": "object"
+      },
+      "ResultsBundleManifest": {
+        "additionalProperties": false,
+        "description": "Optional `bundle.json` listing the files in a results bundle directory.",
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/BundleFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "files"
+        ],
+        "title": "ResultsBundleManifest",
+        "type": "object"
+      },
+      "ResultsSummary": {
+        "additionalProperties": false,
+        "description": "Contents of `results/<run_id>/summary.json` and GET /runs/{id}/summary.",
+        "properties": {
+          "adaptive": {
+            "items": {
+              "$ref": "#/components/schemas/AdaptiveCurve"
+            },
+            "title": "Adaptive",
+            "type": "array"
+          },
+          "attacks": {
+            "items": {
+              "$ref": "#/components/schemas/AttackInfo"
+            },
+            "title": "Attacks",
+            "type": "array"
+          },
+          "config": {
+            "$ref": "#/components/schemas/RunConfig"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "systems": {
+            "items": {
+              "$ref": "#/components/schemas/SystemResult"
+            },
+            "title": "Systems",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "generated_at",
+          "config",
+          "seeds",
+          "systems",
+          "provenance"
+        ],
+        "title": "ResultsSummary",
+        "type": "object"
+      },
+      "RevocationMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "minimum": 0.0,
+            "title": "Events",
+            "type": "integer"
+          },
+          "observed": {
+            "minimum": 0.0,
+            "title": "Observed",
+            "type": "integer"
+          },
+          "propagation_p50_s": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Propagation P50 S"
+          },
+          "propagation_p99_s": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Propagation P99 S"
+          }
+        },
+        "required": [
+          "events",
+          "observed"
+        ],
+        "title": "RevocationMetric",
+        "type": "object"
+      },
+      "RunConfig": {
+        "additionalProperties": false,
+        "description": "Complete, reproducible configuration for one harness run.",
+        "properties": {
+          "attack_toggles": {
+            "$ref": "#/components/schemas/AttackToggles"
+          },
+          "depth": {
+            "default": 4,
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "fan_out": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Fan Out",
+            "type": "integer"
+          },
+          "n_seeds": {
+            "default": 5,
+            "minimum": 1.0,
+            "title": "N Seeds",
+            "type": "integer"
+          },
+          "narrowing_strategy": {
+            "default": "uniform",
+            "enum": [
+              "uniform",
+              "skewed",
+              "adversarially_tight"
+            ],
+            "title": "Narrowing Strategy",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "suites": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Suites",
+            "type": "array"
+          },
+          "systems": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Systems",
+            "type": "array"
+          },
+          "workload_preset": {
+            "$ref": "#/components/schemas/WorkloadPreset",
+            "default": "standard"
+          }
+        },
+        "required": [
+          "systems",
+          "suites"
+        ],
+        "title": "RunConfig",
+        "type": "object"
+      },
+      "RunInfo": {
+        "additionalProperties": false,
+        "description": "Run index record returned by the runs API.",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/RunConfig"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "demo_seed": {
+            "default": false,
+            "title": "Demo Seed",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "progress": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "simulated": {
+            "const": true,
+            "default": true,
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          }
+        },
+        "required": [
+          "run_id",
+          "config",
+          "status",
+          "created_at"
+        ],
+        "title": "RunInfo",
+        "type": "object"
+      },
+      "RunListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunInfo"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runs",
+          "total"
+        ],
+        "title": "RunListResponse",
+        "type": "object"
+      },
+      "RunStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
+      "Scope": {
+        "additionalProperties": false,
+        "description": "Authorization scope: hierarchical/glob resource, actions, caveats, expiry, depth cap.",
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "caveats": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "title": "Caveats",
+            "type": "object"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "max_depth": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Depth"
+          },
+          "resource": {
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource",
+          "actions"
+        ],
+        "title": "Scope",
+        "type": "object"
+      },
+      "ScopeDiff": {
+        "additionalProperties": false,
+        "properties": {
+          "added_actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Added Actions",
+            "type": "array"
+          },
+          "caveat_changes": {
+            "items": {
+              "$ref": "#/components/schemas/CaveatChange"
+            },
+            "title": "Caveat Changes",
+            "type": "array"
+          },
+          "child_expires_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Child Expires At"
+          },
+          "child_max_depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Child Max Depth"
+          },
+          "child_resource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Child Resource"
+          },
+          "depth_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth Ok"
+          },
+          "expiry_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Ok"
+          },
+          "narrowing_ok": {
+            "title": "Narrowing Ok",
+            "type": "boolean"
+          },
+          "parent_expires_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Expires At"
+          },
+          "parent_max_depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Max Depth"
+          },
+          "parent_resource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Resource"
+          },
+          "removed_actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Removed Actions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "narrowing_ok"
+        ],
+        "title": "ScopeDiff",
+        "type": "object"
+      },
+      "SignatureComponent": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "title": "Algorithm",
+            "type": "string"
+          },
+          "public_key_b64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Key B64"
+          },
+          "signature_b64": {
+            "title": "Signature B64",
+            "type": "string"
+          },
+          "signature_bytes": {
+            "minimum": 0.0,
+            "title": "Signature Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "algorithm",
+          "signature_b64",
+          "signature_bytes"
+        ],
+        "title": "SignatureComponent",
+        "type": "object"
+      },
+      "SystemResult": {
+        "additionalProperties": false,
+        "properties": {
+          "audit": {
+            "$ref": "#/components/schemas/AuditCompleteness"
+          },
+          "by_attack": {
+            "items": {
+              "$ref": "#/components/schemas/AttackDetectionMetric"
+            },
+            "title": "By Attack",
+            "type": "array"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/Capability"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "detection_all": {
+            "$ref": "#/components/schemas/RateEstimate"
+          },
+          "detection_in_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "false_denial": {
+            "$ref": "#/components/schemas/RateEstimate"
+          },
+          "false_denial_by_case": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeCaseFalseDenial"
+            },
+            "title": "False Denial By Case",
+            "type": "array"
+          },
+          "latency_by_depth": {
+            "items": {
+              "$ref": "#/components/schemas/LatencyByDepth"
+            },
+            "title": "Latency By Depth",
+            "type": "array"
+          },
+          "reimplementation": {
+            "title": "Reimplementation",
+            "type": "boolean"
+          },
+          "revocation": {
+            "$ref": "#/components/schemas/RevocationMetric"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "token_bytes_by_depth": {
+            "items": {
+              "$ref": "#/components/schemas/TokenBytesByDepth"
+            },
+            "title": "Token Bytes By Depth",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "version",
+          "reimplementation",
+          "capabilities",
+          "detection_all",
+          "false_denial",
+          "revocation",
+          "audit"
+        ],
+        "title": "SystemResult",
+        "type": "object"
+      },
+      "TimingStats": {
+        "additionalProperties": false,
+        "properties": {
+          "iterations": {
+            "minimum": 1.0,
+            "title": "Iterations",
+            "type": "integer"
+          },
+          "mean_ns": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Ns"
+          },
+          "median_ns": {
+            "minimum": 0.0,
+            "title": "Median Ns",
+            "type": "number"
+          },
+          "p99_ns": {
+            "minimum": 0.0,
+            "title": "P99 Ns",
+            "type": "number"
+          }
+        },
+        "required": [
+          "median_ns",
+          "p99_ns",
+          "iterations"
+        ],
+        "title": "TimingStats",
+        "type": "object"
+      },
+      "Token": {
+        "additionalProperties": false,
+        "description": "Generic adapter token envelope. Protocol specifics live in `payload`.",
+        "properties": {
+          "chain_depth": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Chain Depth",
+            "type": "integer"
+          },
+          "link_bytes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Link Bytes",
+            "type": "array"
+          },
+          "payload": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Payload",
+            "type": "object"
+          },
+          "suite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Suite"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "token_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Token Id"
+          }
+        },
+        "required": [
+          "system"
+        ],
+        "title": "Token",
+        "type": "object"
+      },
+      "TokenBytesByDepth": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "minimum": 0.0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "mean_bytes": {
+            "minimum": 0.0,
+            "title": "Mean Bytes",
+            "type": "number"
+          },
+          "n": {
+            "minimum": 0.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "p50_bytes": {
+            "minimum": 0.0,
+            "title": "P50 Bytes",
+            "type": "number"
+          },
+          "p99_bytes": {
+            "minimum": 0.0,
+            "title": "P99 Bytes",
+            "type": "number"
+          },
+          "per_hop_delta_bytes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Hop Delta Bytes"
+          },
+          "suite": {
+            "title": "Suite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite",
+          "depth",
+          "n",
+          "mean_bytes",
+          "p50_bytes",
+          "p99_bytes"
+        ],
+        "title": "TokenBytesByDepth",
+        "type": "object"
+      },
+      "TokenInspectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "token_b64": {
+            "title": "Token B64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "token_b64"
+        ],
+        "title": "TokenInspectRequest",
+        "type": "object"
+      },
+      "TokenInspection": {
+        "additionalProperties": false,
+        "properties": {
+          "failing_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failing Step"
+          },
+          "generic_hex": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generic Hex"
+          },
+          "generic_json": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generic Json"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/TokenLinkInspection"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "suite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suite"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "total_bytes": {
+            "minimum": 0.0,
+            "title": "Total Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "system",
+          "total_bytes"
+        ],
+        "title": "TokenInspection",
+        "type": "object"
+      },
+      "TokenLinkInspection": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "failing_reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failing Reason Codes",
+            "type": "array"
+          },
+          "index": {
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer"
+          },
+          "jti": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jti"
+          },
+          "link_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Bytes"
+          },
+          "max_depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Depth"
+          },
+          "not_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Before"
+          },
+          "parent_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Hash"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Scope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope_diff_from_parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScopeDiff"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signature_algorithm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Algorithm"
+          },
+          "signature_valid": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Valid"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "title": "TokenLinkInspection",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WorkloadPreset": {
+        "enum": [
+          "quick",
+          "standard",
+          "full",
+          "custom"
+        ],
+        "title": "WorkloadPreset",
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "description": "Contract surface for DelegBench. All runs are simulations; keys live in memory and nothing here is production-ready.",
+    "title": "DelegBench API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/attacks": {
+      "get": {
+        "operationId": "list_attacks_attacks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttackListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Attacks",
+        "tags": [
+          "attacks"
+        ]
+      }
+    },
+    "/attacks/replay": {
+      "post": {
+        "operationId": "replay_attack_attacks_replay_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttackReplayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttackReplayResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replay Attack",
+        "tags": [
+          "attacks"
+        ]
+      }
+    },
+    "/env": {
+      "get": {
+        "operationId": "get_env_env_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Env",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "get_health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Health",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/pqc/benchmark": {
+      "post": {
+        "operationId": "run_pqc_benchmark_pqc_benchmark_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PqcBenchmarkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PqcBenchmarkResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Pqc Benchmark",
+        "tags": [
+          "pqc"
+        ]
+      }
+    },
+    "/pqc/lab/kem/seal": {
+      "post": {
+        "operationId": "pqc_lab_kem_seal_pqc_lab_kem_seal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KemSealRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KemSealResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pqc Lab Kem Seal",
+        "tags": [
+          "pqc-lab"
+        ]
+      }
+    },
+    "/pqc/lab/keygen": {
+      "post": {
+        "operationId": "pqc_lab_keygen_pqc_lab_keygen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PqcKeygenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PqcKeygenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pqc Lab Keygen",
+        "tags": [
+          "pqc-lab"
+        ]
+      }
+    },
+    "/pqc/lab/sign": {
+      "post": {
+        "operationId": "pqc_lab_sign_pqc_lab_sign_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PqcSignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PqcSignResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pqc Lab Sign",
+        "tags": [
+          "pqc-lab"
+        ]
+      }
+    },
+    "/pqc/suites": {
+      "get": {
+        "operationId": "list_pqc_suites_pqc_suites_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PqcSuitesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Pqc Suites",
+        "tags": [
+          "pqc"
+        ]
+      }
+    },
+    "/protocols": {
+      "get": {
+        "operationId": "list_protocols_protocols_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtocolListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Protocols",
+        "tags": [
+          "protocols"
+        ]
+      }
+    },
+    "/runs": {
+      "get": {
+        "operationId": "list_runs_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Runs",
+        "tags": [
+          "runs"
+        ]
+      },
+      "post": {
+        "operationId": "create_run_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Run",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/runs/{run_id}": {
+      "get": {
+        "operationId": "get_run_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/runs/{run_id}/decisions": {
+      "get": {
+        "operationId": "get_run_decisions_runs__run_id__decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Optional system filter.",
+            "in": "query",
+            "name": "system",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional system filter.",
+              "title": "System"
+            }
+          },
+          {
+            "description": "Optional attack id filter.",
+            "in": "query",
+            "name": "attack_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional attack id filter.",
+              "title": "Attack Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run Decisions",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/runs/{run_id}/events": {
+      "get": {
+        "operationId": "stream_run_events_runs__run_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Replay stored events before following live.",
+            "in": "query",
+            "name": "replay",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "Replay stored events before following live.",
+              "title": "Replay",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Playback speed multiplier.",
+            "in": "query",
+            "name": "speed",
+            "required": false,
+            "schema": {
+              "default": 1.0,
+              "description": "Playback speed multiplier.",
+              "maximum": 16.0,
+              "minimum": 0.25,
+              "title": "Speed",
+              "type": "number"
+            }
+          },
+          {
+            "description": "First sequence number to emit.",
+            "in": "query",
+            "name": "from_seq",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "First sequence number to emit.",
+              "minimum": 0,
+              "title": "From Seq",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Server-sent events. Each `data:` frame is one Event JSON object in `seq` order."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Run Events",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/runs/{run_id}/summary": {
+      "get": {
+        "operationId": "get_run_summary_runs__run_id__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Run Summary",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/tokens/inspect": {
+      "post": {
+        "operationId": "inspect_token_tokens_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenInspection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Token",
+        "tags": [
+          "tokens"
+        ]
+      }
+    }
+  }
+}

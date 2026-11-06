@@ -1,0 +1,63 @@
+{
+  "$defs": {
+    "TimingStats": {
+      "additionalProperties": false,
+      "properties": {
+        "iterations": {
+          "minimum": 1,
+          "title": "Iterations",
+          "type": "integer"
+        },
+        "mean_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Ns"
+        },
+        "median_ns": {
+          "minimum": 0,
+          "title": "Median Ns",
+          "type": "number"
+        },
+        "p99_ns": {
+          "minimum": 0,
+          "title": "P99 Ns",
+          "type": "number"
+        }
+      },
+      "required": [
+        "median_ns",
+        "p99_ns",
+        "iterations"
+      ],
+      "title": "TimingStats",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "keygen": {
+      "$ref": "#/$defs/TimingStats"
+    },
+    "sign": {
+      "$ref": "#/$defs/TimingStats"
+    },
+    "verify": {
+      "$ref": "#/$defs/TimingStats"
+    }
+  },
+  "required": [
+    "keygen",
+    "sign",
+    "verify"
+  ],
+  "title": "PqcSuiteTimings",
+  "type": "object"
+}

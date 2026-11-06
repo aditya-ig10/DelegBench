@@ -1,0 +1,56 @@
+{
+  "$defs": {
+    "Action": {
+      "enum": [
+        "read",
+        "write",
+        "delete",
+        "invoke"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "description": "A capability invocation request submitted to a gateway.",
+  "properties": {
+    "action": {
+      "$ref": "#/$defs/Action"
+    },
+    "args": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Args",
+      "type": "object"
+    },
+    "audience": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Audience"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "resource": {
+      "title": "Resource",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "resource",
+    "action"
+  ],
+  "title": "Request",
+  "type": "object"
+}

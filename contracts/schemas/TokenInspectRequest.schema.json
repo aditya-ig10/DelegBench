@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "system": {
+      "title": "System",
+      "type": "string"
+    },
+    "token_b64": {
+      "title": "Token B64",
+      "type": "string"
+    }
+  },
+  "required": [
+    "system",
+    "token_b64"
+  ],
+  "title": "TokenInspectRequest",
+  "type": "object"
+}

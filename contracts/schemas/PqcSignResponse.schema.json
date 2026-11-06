@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "SignatureComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "public_key_b64": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Public Key B64"
+        },
+        "signature_b64": {
+          "title": "Signature B64",
+          "type": "string"
+        },
+        "signature_bytes": {
+          "minimum": 0,
+          "title": "Signature Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "algorithm",
+        "signature_b64",
+        "signature_bytes"
+      ],
+      "title": "SignatureComponent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "components": {
+      "items": {
+        "$ref": "#/$defs/SignatureComponent"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "domain_tag": {
+      "title": "Domain Tag",
+      "type": "string"
+    },
+    "signature_b64": {
+      "title": "Signature B64",
+      "type": "string"
+    },
+    "signature_bytes": {
+      "minimum": 0,
+      "title": "Signature Bytes",
+      "type": "integer"
+    },
+    "signed_message_b64": {
+      "title": "Signed Message B64",
+      "type": "string"
+    },
+    "suite_id": {
+      "title": "Suite Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "suite_id",
+    "domain_tag",
+    "signed_message_b64",
+    "signature_b64",
+    "signature_bytes"
+  ],
+  "title": "PqcSignResponse",
+  "type": "object"
+}

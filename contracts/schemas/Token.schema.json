@@ -1,0 +1,62 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "description": "Generic adapter token envelope. Protocol specifics live in `payload`.",
+  "properties": {
+    "chain_depth": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Chain Depth",
+      "type": "integer"
+    },
+    "link_bytes": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Link Bytes",
+      "type": "array"
+    },
+    "payload": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Payload",
+      "type": "object"
+    },
+    "suite": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Suite"
+    },
+    "system": {
+      "title": "System",
+      "type": "string"
+    },
+    "token_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Token Id"
+    }
+  },
+  "required": [
+    "system"
+  ],
+  "title": "Token",
+  "type": "object"
+}

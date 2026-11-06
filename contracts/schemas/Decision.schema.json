@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "description": "Gateway verdict returned by `Adapter.invoke`.",
+  "properties": {
+    "allow": {
+      "title": "Allow",
+      "type": "boolean"
+    },
+    "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+    },
+    "trace": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Trace",
+      "type": "array"
+    }
+  },
+  "required": [
+    "allow",
+    "reason_code",
+    "trace"
+  ],
+  "title": "Decision",
+  "type": "object"
+}

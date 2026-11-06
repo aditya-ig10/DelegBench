@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "complete": {
+      "title": "Complete",
+      "type": "boolean"
+    },
+    "ratio": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Ratio",
+      "type": "number"
+    },
+    "reconstructable_chains": {
+      "minimum": 0,
+      "title": "Reconstructable Chains",
+      "type": "integer"
+    },
+    "total_chains": {
+      "minimum": 0,
+      "title": "Total Chains",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "complete",
+    "reconstructable_chains",
+    "total_chains",
+    "ratio"
+  ],
+  "title": "AuditCompleteness",
+  "type": "object"
+}

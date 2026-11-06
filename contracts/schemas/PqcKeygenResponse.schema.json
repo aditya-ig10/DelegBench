@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "PqcComponentKey": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "public_key_b64": {
+          "title": "Public Key B64",
+          "type": "string"
+        },
+        "public_key_bytes": {
+          "minimum": 0,
+          "title": "Public Key Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "algorithm",
+        "public_key_b64",
+        "public_key_bytes"
+      ],
+      "title": "PqcComponentKey",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "components": {
+      "items": {
+        "$ref": "#/$defs/PqcComponentKey"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "key_id": {
+      "title": "Key Id",
+      "type": "string"
+    },
+    "public_key_b64": {
+      "title": "Public Key B64",
+      "type": "string"
+    },
+    "public_key_bytes": {
+      "minimum": 0,
+      "title": "Public Key Bytes",
+      "type": "integer"
+    },
+    "suite_id": {
+      "title": "Suite Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key_id",
+    "suite_id",
+    "public_key_b64",
+    "public_key_bytes"
+  ],
+  "title": "PqcKeygenResponse",
+  "type": "object"
+}

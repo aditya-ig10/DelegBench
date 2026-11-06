@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "depth": {
+      "maximum": 16,
+      "minimum": 1,
+      "title": "Depth",
+      "type": "integer"
+    },
+    "n": {
+      "minimum": 0,
+      "title": "N",
+      "type": "integer"
+    },
+    "per_hop_delta_bytes": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Per Hop Delta Bytes"
+    },
+    "token_bytes": {
+      "minimum": 0,
+      "title": "Token Bytes",
+      "type": "integer"
+    },
+    "verify_p50_ns": {
+      "minimum": 0,
+      "title": "Verify P50 Ns",
+      "type": "number"
+    },
+    "verify_p99_ns": {
+      "minimum": 0,
+      "title": "Verify P99 Ns",
+      "type": "number"
+    }
+  },
+  "required": [
+    "depth",
+    "token_bytes",
+    "verify_p50_ns",
+    "verify_p99_ns",
+    "n"
+  ],
+  "title": "PqcDepthMeasurement",
+  "type": "object"
+}

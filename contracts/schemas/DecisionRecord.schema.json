@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "DecisionValue": {
+      "enum": [
+        "allow",
+        "deny",
+        "na"
+      ],
+      "title": "DecisionValue",
+      "type": "string"
+    },
+    "OracleLabel": {
+      "enum": [
+        "authorized",
+        "unauthorized"
+      ],
+      "title": "OracleLabel",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One evaluated request, the atom of metrics, decisions files and attack scoring.",
+  "properties": {
+    "attack_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Attack Id"
+    },
+    "budget_queries": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget Queries"
+    },
+    "chain_depth": {
+      "minimum": 0,
+      "title": "Chain Depth",
+      "type": "integer"
+    },
+    "decision": {
+      "$ref": "#/$defs/DecisionValue"
+    },
+    "latency_ns": {
+      "minimum": 0,
+      "title": "Latency Ns",
+      "type": "integer"
+    },
+    "link_bytes": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Link Bytes",
+      "type": "array"
+    },
+    "oracle_label": {
+      "$ref": "#/$defs/OracleLabel"
+    },
+    "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Id"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed"
+    },
+    "strategy": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Strategy"
+    },
+    "suite": {
+      "title": "Suite",
+      "type": "string"
+    },
+    "system": {
+      "title": "System",
+      "type": "string"
+    },
+    "token_bytes": {
+      "minimum": 0,
+      "title": "Token Bytes",
+      "type": "integer"
+    },
+    "workload_case": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Workload Case"
+    }
+  },
+  "required": [
+    "request_id",
+    "system",
+    "suite",
+    "oracle_label",
+    "decision",
+    "reason_code",
+    "latency_ns",
+    "token_bytes",
+    "chain_depth"
+  ],
+  "title": "DecisionRecord",
+  "type": "object"
+}

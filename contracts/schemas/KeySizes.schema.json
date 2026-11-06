@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "pk_bytes": {
+      "minimum": 0,
+      "title": "Pk Bytes",
+      "type": "integer"
+    },
+    "sig_bytes": {
+      "minimum": 0,
+      "title": "Sig Bytes",
+      "type": "integer"
+    },
+    "sk_bytes": {
+      "minimum": 0,
+      "title": "Sk Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "pk_bytes",
+    "sk_bytes",
+    "sig_bytes"
+  ],
+  "title": "KeySizes",
+  "type": "object"
+}

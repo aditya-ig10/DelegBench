@@ -1,0 +1,857 @@
+{
+  "$defs": {
+    "AdaptiveCurve": {
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "items": {
+            "$ref": "#/$defs/AdaptiveCurvePoint"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "suite": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suite"
+        },
+        "system": {
+          "title": "System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system"
+      ],
+      "title": "AdaptiveCurve",
+      "type": "object"
+    },
+    "AdaptiveCurvePoint": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "queries": {
+          "minimum": 1,
+          "title": "Queries",
+          "type": "integer"
+        },
+        "strategy_breakdown": {
+          "items": {
+            "$ref": "#/$defs/AdaptiveStrategyBreakdown"
+          },
+          "title": "Strategy Breakdown",
+          "type": "array"
+        },
+        "success": {
+          "$ref": "#/$defs/RateEstimate"
+        }
+      },
+      "required": [
+        "queries",
+        "attempts",
+        "success"
+      ],
+      "title": "AdaptiveCurvePoint",
+      "type": "object"
+    },
+    "AdaptiveStrategyBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "strategy": {
+          "title": "Strategy",
+          "type": "string"
+        },
+        "success": {
+          "$ref": "#/$defs/RateEstimate"
+        }
+      },
+      "required": [
+        "strategy",
+        "attempts",
+        "success"
+      ],
+      "title": "AdaptiveStrategyBreakdown",
+      "type": "object"
+    },
+    "AttackClassId": {
+      "enum": [
+        "scope_widening",
+        "caveat_stripping",
+        "forged_signature",
+        "replay",
+        "chain_splicing",
+        "link_reordering",
+        "confused_deputy",
+        "use_after_revoke",
+        "depth_abuse",
+        "stolen_token_no_key",
+        "expiry_edge",
+        "toctou",
+        "suite_downgrade",
+        "cross_layer_mcp_to_a2a",
+        "semantic_fragmentation"
+      ],
+      "title": "AttackClassId",
+      "type": "string"
+    },
+    "AttackDetectionMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "all_attacks": {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        "attack_id": {
+          "title": "Attack Id",
+          "type": "string"
+        },
+        "cap_claimed": {
+          "title": "Cap Claimed",
+          "type": "boolean"
+        },
+        "class_id": {
+          "$ref": "#/$defs/AttackClassId"
+        },
+        "in_scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "required_defense_cap": {
+          "$ref": "#/$defs/Capability"
+        }
+      },
+      "required": [
+        "attack_id",
+        "class_id",
+        "required_defense_cap",
+        "cap_claimed",
+        "all_attacks"
+      ],
+      "title": "AttackDetectionMetric",
+      "type": "object"
+    },
+    "AttackInfo": {
+      "additionalProperties": false,
+      "description": "Metadata for one concrete attack id, grouped into one of the 15 attack classes.",
+      "properties": {
+        "applicable_to": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Applicable To",
+          "type": "array"
+        },
+        "class_id": {
+          "$ref": "#/$defs/AttackClassId"
+        },
+        "class_number": {
+          "maximum": 15,
+          "minimum": 1,
+          "title": "Class Number",
+          "type": "integer"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "expected_secure_outcome": {
+          "const": "deny",
+          "default": "deny",
+          "title": "Expected Secure Outcome",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "post_freeze": {
+          "default": false,
+          "title": "Post Freeze",
+          "type": "boolean"
+        },
+        "required_defense_cap": {
+          "$ref": "#/$defs/Capability"
+        }
+      },
+      "required": [
+        "id",
+        "class_id",
+        "class_number",
+        "description",
+        "required_defense_cap"
+      ],
+      "title": "AttackInfo",
+      "type": "object"
+    },
+    "AttackToggles": {
+      "additionalProperties": false,
+      "description": "Which attacks a run executes, including adaptive search budgets.",
+      "properties": {
+        "adaptive_budgets": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Adaptive Budgets",
+          "type": "array"
+        },
+        "include_adaptive": {
+          "default": false,
+          "title": "Include Adaptive",
+          "type": "boolean"
+        },
+        "include_post_freeze": {
+          "default": false,
+          "title": "Include Post Freeze",
+          "type": "boolean"
+        },
+        "mode": {
+          "default": "all",
+          "enum": [
+            "all",
+            "selected",
+            "none"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "selected": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selected",
+          "type": "array"
+        }
+      },
+      "title": "AttackToggles",
+      "type": "object"
+    },
+    "AuditCompleteness": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "reconstructable_chains": {
+          "minimum": 0,
+          "title": "Reconstructable Chains",
+          "type": "integer"
+        },
+        "total_chains": {
+          "minimum": 0,
+          "title": "Total Chains",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "complete",
+        "reconstructable_chains",
+        "total_chains",
+        "ratio"
+      ],
+      "title": "AuditCompleteness",
+      "type": "object"
+    },
+    "Capability": {
+      "enum": [
+        "attenuation",
+        "chain_binding",
+        "proof_of_possession",
+        "replay_protection",
+        "revocation",
+        "pqc",
+        "offline_verify",
+        "aggregate_policy",
+        "downgrade_protection"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "EdgeCaseFalseDenial": {
+      "additionalProperties": false,
+      "properties": {
+        "false_denial": {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        "workload_case": {
+          "title": "Workload Case",
+          "type": "string"
+        }
+      },
+      "required": [
+        "workload_case",
+        "false_denial"
+      ],
+      "title": "EdgeCaseFalseDenial",
+      "type": "object"
+    },
+    "LatencyByDepth": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "minimum": 0,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "p50_ns": {
+          "minimum": 0,
+          "title": "P50 Ns",
+          "type": "number"
+        },
+        "p95_ns": {
+          "minimum": 0,
+          "title": "P95 Ns",
+          "type": "number"
+        },
+        "p99_ci_high_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P99 Ci High Ns"
+        },
+        "p99_ci_low_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P99 Ci Low Ns"
+        },
+        "p99_ns": {
+          "minimum": 0,
+          "title": "P99 Ns",
+          "type": "number"
+        },
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "depth",
+        "n",
+        "p50_ns",
+        "p95_ns",
+        "p99_ns"
+      ],
+      "title": "LatencyByDepth",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Data provenance footer fields consumed by the UI and paper exports.",
+      "properties": {
+        "demo_seed": {
+          "default": false,
+          "title": "Demo Seed",
+          "type": "boolean"
+        },
+        "generated_at": {
+          "title": "Generated At",
+          "type": "string"
+        },
+        "git_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Git Commit"
+        },
+        "n_decisions": {
+          "minimum": 0,
+          "title": "N Decisions",
+          "type": "integer"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seeds": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Seeds",
+          "type": "array"
+        },
+        "simulated": {
+          "const": true,
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "run_id",
+        "seeds",
+        "n_decisions",
+        "generated_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "RateEstimate": {
+      "additionalProperties": false,
+      "description": "A rate with counts and an interval. `rate=None` means N/A (not applicable).\n\nFor detection: `successes` = TP (unauthorized request denied), `trials` = attacks.\nFor false denial: `successes` = FP (authorized request denied), `trials` = benign requests.",
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Low"
+        },
+        "ci_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "wilson",
+                "bootstrap",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Method"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "successes": {
+          "minimum": 0,
+          "title": "Successes",
+          "type": "integer"
+        },
+        "trials": {
+          "minimum": 0,
+          "title": "Trials",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "successes",
+        "trials"
+      ],
+      "title": "RateEstimate",
+      "type": "object"
+    },
+    "RevocationMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "minimum": 0,
+          "title": "Events",
+          "type": "integer"
+        },
+        "observed": {
+          "minimum": 0,
+          "title": "Observed",
+          "type": "integer"
+        },
+        "propagation_p50_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Propagation P50 S"
+        },
+        "propagation_p99_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Propagation P99 S"
+        }
+      },
+      "required": [
+        "events",
+        "observed"
+      ],
+      "title": "RevocationMetric",
+      "type": "object"
+    },
+    "RunConfig": {
+      "additionalProperties": false,
+      "description": "Complete, reproducible configuration for one harness run.",
+      "properties": {
+        "attack_toggles": {
+          "$ref": "#/$defs/AttackToggles"
+        },
+        "depth": {
+          "default": 4,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "fan_out": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Fan Out",
+          "type": "integer"
+        },
+        "n_seeds": {
+          "default": 5,
+          "minimum": 1,
+          "title": "N Seeds",
+          "type": "integer"
+        },
+        "narrowing_strategy": {
+          "default": "uniform",
+          "enum": [
+            "uniform",
+            "skewed",
+            "adversarially_tight"
+          ],
+          "title": "Narrowing Strategy",
+          "type": "string"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "suites": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Suites",
+          "type": "array"
+        },
+        "systems": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Systems",
+          "type": "array"
+        },
+        "workload_preset": {
+          "$ref": "#/$defs/WorkloadPreset",
+          "default": "standard"
+        }
+      },
+      "required": [
+        "systems",
+        "suites"
+      ],
+      "title": "RunConfig",
+      "type": "object"
+    },
+    "SystemResult": {
+      "additionalProperties": false,
+      "properties": {
+        "audit": {
+          "$ref": "#/$defs/AuditCompleteness"
+        },
+        "by_attack": {
+          "items": {
+            "$ref": "#/$defs/AttackDetectionMetric"
+          },
+          "title": "By Attack",
+          "type": "array"
+        },
+        "capabilities": {
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "detection_all": {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        "detection_in_scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "false_denial": {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        "false_denial_by_case": {
+          "items": {
+            "$ref": "#/$defs/EdgeCaseFalseDenial"
+          },
+          "title": "False Denial By Case",
+          "type": "array"
+        },
+        "latency_by_depth": {
+          "items": {
+            "$ref": "#/$defs/LatencyByDepth"
+          },
+          "title": "Latency By Depth",
+          "type": "array"
+        },
+        "reimplementation": {
+          "title": "Reimplementation",
+          "type": "boolean"
+        },
+        "revocation": {
+          "$ref": "#/$defs/RevocationMetric"
+        },
+        "system": {
+          "title": "System",
+          "type": "string"
+        },
+        "token_bytes_by_depth": {
+          "items": {
+            "$ref": "#/$defs/TokenBytesByDepth"
+          },
+          "title": "Token Bytes By Depth",
+          "type": "array"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "version",
+        "reimplementation",
+        "capabilities",
+        "detection_all",
+        "false_denial",
+        "revocation",
+        "audit"
+      ],
+      "title": "SystemResult",
+      "type": "object"
+    },
+    "TokenBytesByDepth": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "minimum": 0,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "mean_bytes": {
+          "minimum": 0,
+          "title": "Mean Bytes",
+          "type": "number"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "p50_bytes": {
+          "minimum": 0,
+          "title": "P50 Bytes",
+          "type": "number"
+        },
+        "p99_bytes": {
+          "minimum": 0,
+          "title": "P99 Bytes",
+          "type": "number"
+        },
+        "per_hop_delta_bytes": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Per Hop Delta Bytes"
+        },
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "depth",
+        "n",
+        "mean_bytes",
+        "p50_bytes",
+        "p99_bytes"
+      ],
+      "title": "TokenBytesByDepth",
+      "type": "object"
+    },
+    "WorkloadPreset": {
+      "enum": [
+        "quick",
+        "standard",
+        "full",
+        "custom"
+      ],
+      "title": "WorkloadPreset",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Contents of `results/<run_id>/summary.json` and GET /runs/{id}/summary.",
+  "properties": {
+    "adaptive": {
+      "items": {
+        "$ref": "#/$defs/AdaptiveCurve"
+      },
+      "title": "Adaptive",
+      "type": "array"
+    },
+    "attacks": {
+      "items": {
+        "$ref": "#/$defs/AttackInfo"
+      },
+      "title": "Attacks",
+      "type": "array"
+    },
+    "config": {
+      "$ref": "#/$defs/RunConfig"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Seeds",
+      "type": "array"
+    },
+    "systems": {
+      "items": {
+        "$ref": "#/$defs/SystemResult"
+      },
+      "title": "Systems",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "generated_at",
+    "config",
+    "seeds",
+    "systems",
+    "provenance"
+  ],
+  "title": "ResultsSummary",
+  "type": "object"
+}

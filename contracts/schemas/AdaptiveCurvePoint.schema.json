@@ -1,0 +1,139 @@
+{
+  "$defs": {
+    "AdaptiveStrategyBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "strategy": {
+          "title": "Strategy",
+          "type": "string"
+        },
+        "success": {
+          "$ref": "#/$defs/RateEstimate"
+        }
+      },
+      "required": [
+        "strategy",
+        "attempts",
+        "success"
+      ],
+      "title": "AdaptiveStrategyBreakdown",
+      "type": "object"
+    },
+    "RateEstimate": {
+      "additionalProperties": false,
+      "description": "A rate with counts and an interval. `rate=None` means N/A (not applicable).\n\nFor detection: `successes` = TP (unauthorized request denied), `trials` = attacks.\nFor false denial: `successes` = FP (authorized request denied), `trials` = benign requests.",
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Low"
+        },
+        "ci_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "wilson",
+                "bootstrap",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Method"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "successes": {
+          "minimum": 0,
+          "title": "Successes",
+          "type": "integer"
+        },
+        "trials": {
+          "minimum": 0,
+          "title": "Trials",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "successes",
+        "trials"
+      ],
+      "title": "RateEstimate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "attempts": {
+      "minimum": 0,
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "queries": {
+      "minimum": 1,
+      "title": "Queries",
+      "type": "integer"
+    },
+    "strategy_breakdown": {
+      "items": {
+        "$ref": "#/$defs/AdaptiveStrategyBreakdown"
+      },
+      "title": "Strategy Breakdown",
+      "type": "array"
+    },
+    "success": {
+      "$ref": "#/$defs/RateEstimate"
+    }
+  },
+  "required": [
+    "queries",
+    "attempts",
+    "success"
+  ],
+  "title": "AdaptiveCurvePoint",
+  "type": "object"
+}

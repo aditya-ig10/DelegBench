@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "aead_ciphertext_bytes": {
+      "minimum": 0,
+      "title": "Aead Ciphertext Bytes",
+      "type": "integer"
+    },
+    "blob_b64": {
+      "title": "Blob B64",
+      "type": "string"
+    },
+    "blob_bytes": {
+      "minimum": 0,
+      "title": "Blob Bytes",
+      "type": "integer"
+    },
+    "components": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "mlkem_ciphertext_bytes": {
+      "minimum": 0,
+      "title": "Mlkem Ciphertext Bytes",
+      "type": "integer"
+    },
+    "x25519_share_bytes": {
+      "minimum": 0,
+      "title": "X25519 Share Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "blob_b64",
+    "blob_bytes",
+    "x25519_share_bytes",
+    "mlkem_ciphertext_bytes",
+    "aead_ciphertext_bytes"
+  ],
+  "title": "KemSealResponse",
+  "type": "object"
+}

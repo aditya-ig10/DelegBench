@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "Action": {
+      "enum": [
+        "read",
+        "write",
+        "delete",
+        "invoke"
+      ],
+      "title": "Action",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Authorization scope: hierarchical/glob resource, actions, caveats, expiry, depth cap.",
+  "properties": {
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/Action"
+      },
+      "title": "Actions",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "caveats": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "title": "Caveats",
+      "type": "object"
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expires At"
+    },
+    "max_depth": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Depth"
+    },
+    "resource": {
+      "title": "Resource",
+      "type": "string"
+    }
+  },
+  "required": [
+    "resource",
+    "actions"
+  ],
+  "title": "Scope",
+  "type": "object"
+}

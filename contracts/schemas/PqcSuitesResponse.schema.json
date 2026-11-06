@@ -1,0 +1,163 @@
+{
+  "$defs": {
+    "PqcSuiteInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "default": true,
+          "title": "Available",
+          "type": "boolean"
+        },
+        "classical": {
+          "title": "Classical",
+          "type": "boolean"
+        },
+        "components": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "hybrid": {
+          "title": "Hybrid",
+          "type": "boolean"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "pk_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pk Bytes"
+        },
+        "pq": {
+          "title": "Pq",
+          "type": "boolean"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        },
+        "security_level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Security Level"
+        },
+        "sig_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sig Bytes"
+        },
+        "sk_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sk Bytes"
+        },
+        "standard": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Standard",
+          "type": "array"
+        },
+        "suite_id": {
+          "title": "Suite Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite_id",
+        "name",
+        "components",
+        "purpose",
+        "classical",
+        "pq",
+        "hybrid"
+      ],
+      "title": "PqcSuiteInfo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "available": {
+      "default": true,
+      "title": "Available",
+      "type": "boolean"
+    },
+    "backend": {
+      "title": "Backend",
+      "type": "string"
+    },
+    "liboqs_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Liboqs Version"
+    },
+    "suites": {
+      "items": {
+        "$ref": "#/$defs/PqcSuiteInfo"
+      },
+      "title": "Suites",
+      "type": "array"
+    }
+  },
+  "required": [
+    "suites",
+    "backend"
+  ],
+  "title": "PqcSuitesResponse",
+  "type": "object"
+}

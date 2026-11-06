@@ -1,0 +1,55 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "iterations": {
+      "default": 1000,
+      "minimum": 1,
+      "title": "Iterations",
+      "type": "integer"
+    },
+    "max_depth": {
+      "default": 16,
+      "maximum": 16,
+      "minimum": 1,
+      "title": "Max Depth",
+      "type": "integer"
+    },
+    "profile": {
+      "default": "host",
+      "enum": [
+        "host",
+        "edge"
+      ],
+      "title": "Profile",
+      "type": "string"
+    },
+    "seed": {
+      "default": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "suites": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Suites"
+    },
+    "warmup": {
+      "default": 50,
+      "minimum": 0,
+      "title": "Warmup",
+      "type": "integer"
+    }
+  },
+  "title": "PqcBenchmarkRequest",
+  "type": "object"
+}

@@ -1,0 +1,14 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "suite_id": {
+      "title": "Suite Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "suite_id"
+  ],
+  "title": "PqcKeygenRequest",
+  "type": "object"
+}

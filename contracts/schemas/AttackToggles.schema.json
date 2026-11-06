@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "description": "Which attacks a run executes, including adaptive search budgets.",
+  "properties": {
+    "adaptive_budgets": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Adaptive Budgets",
+      "type": "array"
+    },
+    "include_adaptive": {
+      "default": false,
+      "title": "Include Adaptive",
+      "type": "boolean"
+    },
+    "include_post_freeze": {
+      "default": false,
+      "title": "Include Post Freeze",
+      "type": "boolean"
+    },
+    "mode": {
+      "default": "all",
+      "enum": [
+        "all",
+        "selected",
+        "none"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "selected": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Selected",
+      "type": "array"
+    }
+  },
+  "title": "AttackToggles",
+  "type": "object"
+}

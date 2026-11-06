@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "depth": {
+      "minimum": 0,
+      "title": "Depth",
+      "type": "integer"
+    },
+    "mean_bytes": {
+      "minimum": 0,
+      "title": "Mean Bytes",
+      "type": "number"
+    },
+    "n": {
+      "minimum": 0,
+      "title": "N",
+      "type": "integer"
+    },
+    "p50_bytes": {
+      "minimum": 0,
+      "title": "P50 Bytes",
+      "type": "number"
+    },
+    "p99_bytes": {
+      "minimum": 0,
+      "title": "P99 Bytes",
+      "type": "number"
+    },
+    "per_hop_delta_bytes": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Per Hop Delta Bytes"
+    },
+    "suite": {
+      "title": "Suite",
+      "type": "string"
+    }
+  },
+  "required": [
+    "suite",
+    "depth",
+    "n",
+    "mean_bytes",
+    "p50_bytes",
+    "p99_bytes"
+  ],
+  "title": "TokenBytesByDepth",
+  "type": "object"
+}

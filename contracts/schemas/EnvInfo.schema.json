@@ -1,0 +1,239 @@
+{
+  "$defs": {
+    "HardwareInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu"
+        },
+        "logical_cores": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logical Cores"
+        },
+        "machine": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Machine"
+        },
+        "memory_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Bytes"
+        },
+        "physical_cores": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Physical Cores"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Platform"
+        }
+      },
+      "title": "HardwareInfo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Contents of `results/<run_id>/env.json` and GET /env.",
+  "properties": {
+    "git_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Git Commit"
+    },
+    "git_dirty": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Git Dirty"
+    },
+    "hardware": {
+      "$ref": "#/$defs/HardwareInfo"
+    },
+    "kem_mechanisms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Kem Mechanisms",
+      "type": "array"
+    },
+    "liboqs_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Liboqs Version"
+    },
+    "libraries": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Libraries",
+      "type": "object"
+    },
+    "os": {
+      "title": "Os",
+      "type": "string"
+    },
+    "os_release": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Os Release"
+    },
+    "platform_arch": {
+      "title": "Platform Arch",
+      "type": "string"
+    },
+    "pqc_backend": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pqc Backend"
+    },
+    "pqc_suites": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Pqc Suites",
+      "type": "array"
+    },
+    "profile": {
+      "default": "host",
+      "enum": [
+        "host",
+        "edge"
+      ],
+      "title": "Profile",
+      "type": "string"
+    },
+    "python_implementation": {
+      "title": "Python Implementation",
+      "type": "string"
+    },
+    "python_version": {
+      "title": "Python Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Seeds",
+      "type": "array"
+    },
+    "sig_mechanisms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Sig Mechanisms",
+      "type": "array"
+    },
+    "simulated": {
+      "const": true,
+      "default": true,
+      "title": "Simulated",
+      "type": "boolean"
+    },
+    "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+    }
+  },
+  "required": [
+    "timestamp",
+    "os",
+    "python_version",
+    "python_implementation",
+    "platform_arch",
+    "hardware"
+  ],
+  "title": "EnvInfo",
+  "type": "object"
+}

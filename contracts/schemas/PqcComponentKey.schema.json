@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "algorithm": {
+      "title": "Algorithm",
+      "type": "string"
+    },
+    "public_key_b64": {
+      "title": "Public Key B64",
+      "type": "string"
+    },
+    "public_key_bytes": {
+      "minimum": 0,
+      "title": "Public Key Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "algorithm",
+    "public_key_b64",
+    "public_key_bytes"
+  ],
+  "title": "PqcComponentKey",
+  "type": "object"
+}

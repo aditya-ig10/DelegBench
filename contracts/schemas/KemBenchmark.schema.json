@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "KemSizes": {
+      "additionalProperties": false,
+      "properties": {
+        "ciphertext_bytes": {
+          "minimum": 0,
+          "title": "Ciphertext Bytes",
+          "type": "integer"
+        },
+        "pk_bytes": {
+          "minimum": 0,
+          "title": "Pk Bytes",
+          "type": "integer"
+        },
+        "shared_secret_bytes": {
+          "minimum": 0,
+          "title": "Shared Secret Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pk_bytes",
+        "ciphertext_bytes",
+        "shared_secret_bytes"
+      ],
+      "title": "KemSizes",
+      "type": "object"
+    },
+    "TimingStats": {
+      "additionalProperties": false,
+      "properties": {
+        "iterations": {
+          "minimum": 1,
+          "title": "Iterations",
+          "type": "integer"
+        },
+        "mean_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Ns"
+        },
+        "median_ns": {
+          "minimum": 0,
+          "title": "Median Ns",
+          "type": "number"
+        },
+        "p99_ns": {
+          "minimum": 0,
+          "title": "P99 Ns",
+          "type": "number"
+        }
+      },
+      "required": [
+        "median_ns",
+        "p99_ns",
+        "iterations"
+      ],
+      "title": "TimingStats",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "components": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "decapsulate": {
+      "$ref": "#/$defs/TimingStats"
+    },
+    "encapsulate": {
+      "$ref": "#/$defs/TimingStats"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "open": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimingStats"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "seal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimingStats"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "sizes": {
+      "$ref": "#/$defs/KemSizes"
+    }
+  },
+  "required": [
+    "name",
+    "components",
+    "sizes",
+    "encapsulate",
+    "decapsulate"
+  ],
+  "title": "KemBenchmark",
+  "type": "object"
+}

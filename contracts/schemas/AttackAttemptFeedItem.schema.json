@@ -1,0 +1,200 @@
+{
+  "$defs": {
+    "Action": {
+      "enum": [
+        "read",
+        "write",
+        "delete",
+        "invoke"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "DecisionValue": {
+      "enum": [
+        "allow",
+        "deny",
+        "na"
+      ],
+      "title": "DecisionValue",
+      "type": "string"
+    },
+    "JsonValue": {},
+    "OracleLabel": {
+      "enum": [
+        "authorized",
+        "unauthorized"
+      ],
+      "title": "OracleLabel",
+      "type": "string"
+    },
+    "Outcome": {
+      "enum": [
+        "TP",
+        "FN",
+        "FP",
+        "TN",
+        "NA"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Request": {
+      "additionalProperties": false,
+      "description": "A capability invocation request submitted to a gateway.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args",
+          "type": "object"
+        },
+        "audience": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audience"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "resource": {
+          "title": "Resource",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "resource",
+        "action"
+      ],
+      "title": "Request",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One attempt in the Attack Lab feed with its verdict and token diff summary.",
+  "properties": {
+    "attack_id": {
+      "title": "Attack Id",
+      "type": "string"
+    },
+    "attempt_id": {
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "budget_queries": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget Queries"
+    },
+    "decision": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DecisionValue"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "oracle_label": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OracleLabel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "original_token_b64": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Original Token B64"
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Code"
+    },
+    "request": {
+      "$ref": "#/$defs/Request"
+    },
+    "strategy": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Strategy"
+    },
+    "system": {
+      "title": "System",
+      "type": "string"
+    },
+    "token_b64": {
+      "title": "Token B64",
+      "type": "string"
+    }
+  },
+  "required": [
+    "attempt_id",
+    "attack_id",
+    "system",
+    "request",
+    "token_b64"
+  ],
+  "title": "AttackAttemptFeedItem",
+  "type": "object"
+}

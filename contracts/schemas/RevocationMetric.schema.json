@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "minimum": 0,
+      "title": "Events",
+      "type": "integer"
+    },
+    "observed": {
+      "minimum": 0,
+      "title": "Observed",
+      "type": "integer"
+    },
+    "propagation_p50_s": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Propagation P50 S"
+    },
+    "propagation_p99_s": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Propagation P99 S"
+    }
+  },
+  "required": [
+    "events",
+    "observed"
+  ],
+  "title": "RevocationMetric",
+  "type": "object"
+}

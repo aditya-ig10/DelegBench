@@ -1,0 +1,604 @@
+{
+  "$defs": {
+    "EnvInfo": {
+      "additionalProperties": false,
+      "description": "Contents of `results/<run_id>/env.json` and GET /env.",
+      "properties": {
+        "git_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Git Commit"
+        },
+        "git_dirty": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Git Dirty"
+        },
+        "hardware": {
+          "$ref": "#/$defs/HardwareInfo"
+        },
+        "kem_mechanisms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Kem Mechanisms",
+          "type": "array"
+        },
+        "liboqs_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Liboqs Version"
+        },
+        "libraries": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Libraries",
+          "type": "object"
+        },
+        "os": {
+          "title": "Os",
+          "type": "string"
+        },
+        "os_release": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Os Release"
+        },
+        "platform_arch": {
+          "title": "Platform Arch",
+          "type": "string"
+        },
+        "pqc_backend": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pqc Backend"
+        },
+        "pqc_suites": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pqc Suites",
+          "type": "array"
+        },
+        "profile": {
+          "default": "host",
+          "enum": [
+            "host",
+            "edge"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "python_implementation": {
+          "title": "Python Implementation",
+          "type": "string"
+        },
+        "python_version": {
+          "title": "Python Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "seeds": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Seeds",
+          "type": "array"
+        },
+        "sig_mechanisms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sig Mechanisms",
+          "type": "array"
+        },
+        "simulated": {
+          "const": true,
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timestamp",
+        "os",
+        "python_version",
+        "python_implementation",
+        "platform_arch",
+        "hardware"
+      ],
+      "title": "EnvInfo",
+      "type": "object"
+    },
+    "HardwareInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu"
+        },
+        "logical_cores": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logical Cores"
+        },
+        "machine": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Machine"
+        },
+        "memory_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Bytes"
+        },
+        "physical_cores": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Physical Cores"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Platform"
+        }
+      },
+      "title": "HardwareInfo",
+      "type": "object"
+    },
+    "KemBenchmark": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "decapsulate": {
+          "$ref": "#/$defs/TimingStats"
+        },
+        "encapsulate": {
+          "$ref": "#/$defs/TimingStats"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "open": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimingStats"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "seal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimingStats"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sizes": {
+          "$ref": "#/$defs/KemSizes"
+        }
+      },
+      "required": [
+        "name",
+        "components",
+        "sizes",
+        "encapsulate",
+        "decapsulate"
+      ],
+      "title": "KemBenchmark",
+      "type": "object"
+    },
+    "KemSizes": {
+      "additionalProperties": false,
+      "properties": {
+        "ciphertext_bytes": {
+          "minimum": 0,
+          "title": "Ciphertext Bytes",
+          "type": "integer"
+        },
+        "pk_bytes": {
+          "minimum": 0,
+          "title": "Pk Bytes",
+          "type": "integer"
+        },
+        "shared_secret_bytes": {
+          "minimum": 0,
+          "title": "Shared Secret Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pk_bytes",
+        "ciphertext_bytes",
+        "shared_secret_bytes"
+      ],
+      "title": "KemSizes",
+      "type": "object"
+    },
+    "KeySizes": {
+      "additionalProperties": false,
+      "properties": {
+        "pk_bytes": {
+          "minimum": 0,
+          "title": "Pk Bytes",
+          "type": "integer"
+        },
+        "sig_bytes": {
+          "minimum": 0,
+          "title": "Sig Bytes",
+          "type": "integer"
+        },
+        "sk_bytes": {
+          "minimum": 0,
+          "title": "Sk Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pk_bytes",
+        "sk_bytes",
+        "sig_bytes"
+      ],
+      "title": "KeySizes",
+      "type": "object"
+    },
+    "PqcBenchmarkRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "iterations": {
+          "default": 1000,
+          "minimum": 1,
+          "title": "Iterations",
+          "type": "integer"
+        },
+        "max_depth": {
+          "default": 16,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Max Depth",
+          "type": "integer"
+        },
+        "profile": {
+          "default": "host",
+          "enum": [
+            "host",
+            "edge"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "suites": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suites"
+        },
+        "warmup": {
+          "default": 50,
+          "minimum": 0,
+          "title": "Warmup",
+          "type": "integer"
+        }
+      },
+      "title": "PqcBenchmarkRequest",
+      "type": "object"
+    },
+    "PqcDepthMeasurement": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "per_hop_delta_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Per Hop Delta Bytes"
+        },
+        "token_bytes": {
+          "minimum": 0,
+          "title": "Token Bytes",
+          "type": "integer"
+        },
+        "verify_p50_ns": {
+          "minimum": 0,
+          "title": "Verify P50 Ns",
+          "type": "number"
+        },
+        "verify_p99_ns": {
+          "minimum": 0,
+          "title": "Verify P99 Ns",
+          "type": "number"
+        }
+      },
+      "required": [
+        "depth",
+        "token_bytes",
+        "verify_p50_ns",
+        "verify_p99_ns",
+        "n"
+      ],
+      "title": "PqcDepthMeasurement",
+      "type": "object"
+    },
+    "PqcSuiteBenchmark": {
+      "additionalProperties": false,
+      "properties": {
+        "sizes": {
+          "$ref": "#/$defs/KeySizes"
+        },
+        "suite_id": {
+          "title": "Suite Id",
+          "type": "string"
+        },
+        "timings": {
+          "$ref": "#/$defs/PqcSuiteTimings"
+        },
+        "token_growth_by_depth": {
+          "items": {
+            "$ref": "#/$defs/PqcDepthMeasurement"
+          },
+          "title": "Token Growth By Depth",
+          "type": "array"
+        },
+        "verifications_per_second": {
+          "minimum": 0,
+          "title": "Verifications Per Second",
+          "type": "number"
+        }
+      },
+      "required": [
+        "suite_id",
+        "sizes",
+        "timings",
+        "verifications_per_second"
+      ],
+      "title": "PqcSuiteBenchmark",
+      "type": "object"
+    },
+    "PqcSuiteTimings": {
+      "additionalProperties": false,
+      "properties": {
+        "keygen": {
+          "$ref": "#/$defs/TimingStats"
+        },
+        "sign": {
+          "$ref": "#/$defs/TimingStats"
+        },
+        "verify": {
+          "$ref": "#/$defs/TimingStats"
+        }
+      },
+      "required": [
+        "keygen",
+        "sign",
+        "verify"
+      ],
+      "title": "PqcSuiteTimings",
+      "type": "object"
+    },
+    "TimingStats": {
+      "additionalProperties": false,
+      "properties": {
+        "iterations": {
+          "minimum": 1,
+          "title": "Iterations",
+          "type": "integer"
+        },
+        "mean_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Ns"
+        },
+        "median_ns": {
+          "minimum": 0,
+          "title": "Median Ns",
+          "type": "number"
+        },
+        "p99_ns": {
+          "minimum": 0,
+          "title": "P99 Ns",
+          "type": "number"
+        }
+      },
+      "required": [
+        "median_ns",
+        "p99_ns",
+        "iterations"
+      ],
+      "title": "TimingStats",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "benchmark_id": {
+      "title": "Benchmark Id",
+      "type": "string"
+    },
+    "env": {
+      "$ref": "#/$defs/EnvInfo"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "kem": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KemBenchmark"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "request": {
+      "$ref": "#/$defs/PqcBenchmarkRequest"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "suites": {
+      "items": {
+        "$ref": "#/$defs/PqcSuiteBenchmark"
+      },
+      "title": "Suites",
+      "type": "array"
+    }
+  },
+  "required": [
+    "benchmark_id",
+    "generated_at",
+    "request",
+    "suites",
+    "env"
+  ],
+  "title": "PqcBenchmarkResult",
+  "type": "object"
+}

@@ -1,0 +1,70 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "depth": {
+      "minimum": 0,
+      "title": "Depth",
+      "type": "integer"
+    },
+    "n": {
+      "minimum": 0,
+      "title": "N",
+      "type": "integer"
+    },
+    "p50_ns": {
+      "minimum": 0,
+      "title": "P50 Ns",
+      "type": "number"
+    },
+    "p95_ns": {
+      "minimum": 0,
+      "title": "P95 Ns",
+      "type": "number"
+    },
+    "p99_ci_high_ns": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "P99 Ci High Ns"
+    },
+    "p99_ci_low_ns": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "P99 Ci Low Ns"
+    },
+    "p99_ns": {
+      "minimum": 0,
+      "title": "P99 Ns",
+      "type": "number"
+    },
+    "suite": {
+      "title": "Suite",
+      "type": "string"
+    }
+  },
+  "required": [
+    "suite",
+    "depth",
+    "n",
+    "p50_ns",
+    "p95_ns",
+    "p99_ns"
+  ],
+  "title": "LatencyByDepth",
+  "type": "object"
+}

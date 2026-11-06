@@ -1,0 +1,57 @@
+{
+  "additionalProperties": false,
+  "description": "Data provenance footer fields consumed by the UI and paper exports.",
+  "properties": {
+    "demo_seed": {
+      "default": false,
+      "title": "Demo Seed",
+      "type": "boolean"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "git_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Git Commit"
+    },
+    "n_decisions": {
+      "minimum": 0,
+      "title": "N Decisions",
+      "type": "integer"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Seeds",
+      "type": "array"
+    },
+    "simulated": {
+      "const": true,
+      "default": true,
+      "title": "Simulated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "run_id",
+    "seeds",
+    "n_decisions",
+    "generated_at"
+  ],
+  "title": "Provenance",
+  "type": "object"
+}

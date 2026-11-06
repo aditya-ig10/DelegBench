@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "Decision": {
+      "additionalProperties": false,
+      "description": "Gateway verdict returned by `Adapter.invoke`.",
+      "properties": {
+        "allow": {
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "reason_code": {
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "trace": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Trace",
+          "type": "array"
+        }
+      },
+      "required": [
+        "allow",
+        "reason_code",
+        "trace"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "OracleLabel": {
+      "enum": [
+        "authorized",
+        "unauthorized"
+      ],
+      "title": "OracleLabel",
+      "type": "string"
+    },
+    "Outcome": {
+      "enum": [
+        "TP",
+        "FN",
+        "FP",
+        "TN",
+        "NA"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "latency_ns": {
+      "minimum": 0,
+      "title": "Latency Ns",
+      "type": "integer"
+    },
+    "oracle_label": {
+      "$ref": "#/$defs/OracleLabel"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome"
+    }
+  },
+  "required": [
+    "decision",
+    "oracle_label",
+    "outcome",
+    "latency_ns"
+  ],
+  "title": "AttackReplayResponse",
+  "type": "object"
+}

@@ -1,0 +1,252 @@
+{
+  "$defs": {
+    "AttackToggles": {
+      "additionalProperties": false,
+      "description": "Which attacks a run executes, including adaptive search budgets.",
+      "properties": {
+        "adaptive_budgets": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Adaptive Budgets",
+          "type": "array"
+        },
+        "include_adaptive": {
+          "default": false,
+          "title": "Include Adaptive",
+          "type": "boolean"
+        },
+        "include_post_freeze": {
+          "default": false,
+          "title": "Include Post Freeze",
+          "type": "boolean"
+        },
+        "mode": {
+          "default": "all",
+          "enum": [
+            "all",
+            "selected",
+            "none"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "selected": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selected",
+          "type": "array"
+        }
+      },
+      "title": "AttackToggles",
+      "type": "object"
+    },
+    "RunConfig": {
+      "additionalProperties": false,
+      "description": "Complete, reproducible configuration for one harness run.",
+      "properties": {
+        "attack_toggles": {
+          "$ref": "#/$defs/AttackToggles"
+        },
+        "depth": {
+          "default": 4,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "fan_out": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Fan Out",
+          "type": "integer"
+        },
+        "n_seeds": {
+          "default": 5,
+          "minimum": 1,
+          "title": "N Seeds",
+          "type": "integer"
+        },
+        "narrowing_strategy": {
+          "default": "uniform",
+          "enum": [
+            "uniform",
+            "skewed",
+            "adversarially_tight"
+          ],
+          "title": "Narrowing Strategy",
+          "type": "string"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "suites": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Suites",
+          "type": "array"
+        },
+        "systems": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Systems",
+          "type": "array"
+        },
+        "workload_preset": {
+          "$ref": "#/$defs/WorkloadPreset",
+          "default": "standard"
+        }
+      },
+      "required": [
+        "systems",
+        "suites"
+      ],
+      "title": "RunConfig",
+      "type": "object"
+    },
+    "RunInfo": {
+      "additionalProperties": false,
+      "description": "Run index record returned by the runs API.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/RunConfig"
+        },
+        "created_at": {
+          "title": "Created At",
+          "type": "string"
+        },
+        "demo_seed": {
+          "default": false,
+          "title": "Demo Seed",
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "git_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Git Commit"
+        },
+        "progress": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Progress",
+          "type": "number"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "simulated": {
+          "const": true,
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "status": {
+          "$ref": "#/$defs/RunStatus"
+        }
+      },
+      "required": [
+        "run_id",
+        "config",
+        "status",
+        "created_at"
+      ],
+      "title": "RunInfo",
+      "type": "object"
+    },
+    "RunStatus": {
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "title": "RunStatus",
+      "type": "string"
+    },
+    "WorkloadPreset": {
+      "enum": [
+        "quick",
+        "standard",
+        "full",
+        "custom"
+      ],
+      "title": "WorkloadPreset",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "runs": {
+      "items": {
+        "$ref": "#/$defs/RunInfo"
+      },
+      "title": "Runs",
+      "type": "array"
+    },
+    "total": {
+      "minimum": 0,
+      "title": "Total",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "runs",
+    "total"
+  ],
+  "title": "RunListResponse",
+  "type": "object"
+}

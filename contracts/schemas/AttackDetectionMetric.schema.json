@@ -1,0 +1,161 @@
+{
+  "$defs": {
+    "AttackClassId": {
+      "enum": [
+        "scope_widening",
+        "caveat_stripping",
+        "forged_signature",
+        "replay",
+        "chain_splicing",
+        "link_reordering",
+        "confused_deputy",
+        "use_after_revoke",
+        "depth_abuse",
+        "stolen_token_no_key",
+        "expiry_edge",
+        "toctou",
+        "suite_downgrade",
+        "cross_layer_mcp_to_a2a",
+        "semantic_fragmentation"
+      ],
+      "title": "AttackClassId",
+      "type": "string"
+    },
+    "Capability": {
+      "enum": [
+        "attenuation",
+        "chain_binding",
+        "proof_of_possession",
+        "replay_protection",
+        "revocation",
+        "pqc",
+        "offline_verify",
+        "aggregate_policy",
+        "downgrade_protection"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "RateEstimate": {
+      "additionalProperties": false,
+      "description": "A rate with counts and an interval. `rate=None` means N/A (not applicable).\n\nFor detection: `successes` = TP (unauthorized request denied), `trials` = attacks.\nFor false denial: `successes` = FP (authorized request denied), `trials` = benign requests.",
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Low"
+        },
+        "ci_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "wilson",
+                "bootstrap",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Method"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "successes": {
+          "minimum": 0,
+          "title": "Successes",
+          "type": "integer"
+        },
+        "trials": {
+          "minimum": 0,
+          "title": "Trials",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "successes",
+        "trials"
+      ],
+      "title": "RateEstimate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "all_attacks": {
+      "$ref": "#/$defs/RateEstimate"
+    },
+    "attack_id": {
+      "title": "Attack Id",
+      "type": "string"
+    },
+    "cap_claimed": {
+      "title": "Cap Claimed",
+      "type": "boolean"
+    },
+    "class_id": {
+      "$ref": "#/$defs/AttackClassId"
+    },
+    "in_scope": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "required_defense_cap": {
+      "$ref": "#/$defs/Capability"
+    }
+  },
+  "required": [
+    "attack_id",
+    "class_id",
+    "required_defense_cap",
+    "cap_claimed",
+    "all_attacks"
+  ],
+  "title": "AttackDetectionMetric",
+  "type": "object"
+}

@@ -1,0 +1,472 @@
+{
+  "$defs": {
+    "AttackClassId": {
+      "enum": [
+        "scope_widening",
+        "caveat_stripping",
+        "forged_signature",
+        "replay",
+        "chain_splicing",
+        "link_reordering",
+        "confused_deputy",
+        "use_after_revoke",
+        "depth_abuse",
+        "stolen_token_no_key",
+        "expiry_edge",
+        "toctou",
+        "suite_downgrade",
+        "cross_layer_mcp_to_a2a",
+        "semantic_fragmentation"
+      ],
+      "title": "AttackClassId",
+      "type": "string"
+    },
+    "AttackDetectionMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "all_attacks": {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        "attack_id": {
+          "title": "Attack Id",
+          "type": "string"
+        },
+        "cap_claimed": {
+          "title": "Cap Claimed",
+          "type": "boolean"
+        },
+        "class_id": {
+          "$ref": "#/$defs/AttackClassId"
+        },
+        "in_scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "required_defense_cap": {
+          "$ref": "#/$defs/Capability"
+        }
+      },
+      "required": [
+        "attack_id",
+        "class_id",
+        "required_defense_cap",
+        "cap_claimed",
+        "all_attacks"
+      ],
+      "title": "AttackDetectionMetric",
+      "type": "object"
+    },
+    "AuditCompleteness": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "reconstructable_chains": {
+          "minimum": 0,
+          "title": "Reconstructable Chains",
+          "type": "integer"
+        },
+        "total_chains": {
+          "minimum": 0,
+          "title": "Total Chains",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "complete",
+        "reconstructable_chains",
+        "total_chains",
+        "ratio"
+      ],
+      "title": "AuditCompleteness",
+      "type": "object"
+    },
+    "Capability": {
+      "enum": [
+        "attenuation",
+        "chain_binding",
+        "proof_of_possession",
+        "replay_protection",
+        "revocation",
+        "pqc",
+        "offline_verify",
+        "aggregate_policy",
+        "downgrade_protection"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "EdgeCaseFalseDenial": {
+      "additionalProperties": false,
+      "properties": {
+        "false_denial": {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        "workload_case": {
+          "title": "Workload Case",
+          "type": "string"
+        }
+      },
+      "required": [
+        "workload_case",
+        "false_denial"
+      ],
+      "title": "EdgeCaseFalseDenial",
+      "type": "object"
+    },
+    "LatencyByDepth": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "minimum": 0,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "p50_ns": {
+          "minimum": 0,
+          "title": "P50 Ns",
+          "type": "number"
+        },
+        "p95_ns": {
+          "minimum": 0,
+          "title": "P95 Ns",
+          "type": "number"
+        },
+        "p99_ci_high_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P99 Ci High Ns"
+        },
+        "p99_ci_low_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P99 Ci Low Ns"
+        },
+        "p99_ns": {
+          "minimum": 0,
+          "title": "P99 Ns",
+          "type": "number"
+        },
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "depth",
+        "n",
+        "p50_ns",
+        "p95_ns",
+        "p99_ns"
+      ],
+      "title": "LatencyByDepth",
+      "type": "object"
+    },
+    "RateEstimate": {
+      "additionalProperties": false,
+      "description": "A rate with counts and an interval. `rate=None` means N/A (not applicable).\n\nFor detection: `successes` = TP (unauthorized request denied), `trials` = attacks.\nFor false denial: `successes` = FP (authorized request denied), `trials` = benign requests.",
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Low"
+        },
+        "ci_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "wilson",
+                "bootstrap",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Method"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "successes": {
+          "minimum": 0,
+          "title": "Successes",
+          "type": "integer"
+        },
+        "trials": {
+          "minimum": 0,
+          "title": "Trials",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "successes",
+        "trials"
+      ],
+      "title": "RateEstimate",
+      "type": "object"
+    },
+    "RevocationMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "minimum": 0,
+          "title": "Events",
+          "type": "integer"
+        },
+        "observed": {
+          "minimum": 0,
+          "title": "Observed",
+          "type": "integer"
+        },
+        "propagation_p50_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Propagation P50 S"
+        },
+        "propagation_p99_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Propagation P99 S"
+        }
+      },
+      "required": [
+        "events",
+        "observed"
+      ],
+      "title": "RevocationMetric",
+      "type": "object"
+    },
+    "TokenBytesByDepth": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "minimum": 0,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "mean_bytes": {
+          "minimum": 0,
+          "title": "Mean Bytes",
+          "type": "number"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "p50_bytes": {
+          "minimum": 0,
+          "title": "P50 Bytes",
+          "type": "number"
+        },
+        "p99_bytes": {
+          "minimum": 0,
+          "title": "P99 Bytes",
+          "type": "number"
+        },
+        "per_hop_delta_bytes": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Per Hop Delta Bytes"
+        },
+        "suite": {
+          "title": "Suite",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "depth",
+        "n",
+        "mean_bytes",
+        "p50_bytes",
+        "p99_bytes"
+      ],
+      "title": "TokenBytesByDepth",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "audit": {
+      "$ref": "#/$defs/AuditCompleteness"
+    },
+    "by_attack": {
+      "items": {
+        "$ref": "#/$defs/AttackDetectionMetric"
+      },
+      "title": "By Attack",
+      "type": "array"
+    },
+    "capabilities": {
+      "items": {
+        "$ref": "#/$defs/Capability"
+      },
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "detection_all": {
+      "$ref": "#/$defs/RateEstimate"
+    },
+    "detection_in_scope": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RateEstimate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "false_denial": {
+      "$ref": "#/$defs/RateEstimate"
+    },
+    "false_denial_by_case": {
+      "items": {
+        "$ref": "#/$defs/EdgeCaseFalseDenial"
+      },
+      "title": "False Denial By Case",
+      "type": "array"
+    },
+    "latency_by_depth": {
+      "items": {
+        "$ref": "#/$defs/LatencyByDepth"
+      },
+      "title": "Latency By Depth",
+      "type": "array"
+    },
+    "reimplementation": {
+      "title": "Reimplementation",
+      "type": "boolean"
+    },
+    "revocation": {
+      "$ref": "#/$defs/RevocationMetric"
+    },
+    "system": {
+      "title": "System",
+      "type": "string"
+    },
+    "token_bytes_by_depth": {
+      "items": {
+        "$ref": "#/$defs/TokenBytesByDepth"
+      },
+      "title": "Token Bytes By Depth",
+      "type": "array"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "system",
+    "version",
+    "reimplementation",
+    "capabilities",
+    "detection_all",
+    "false_denial",
+    "revocation",
+    "audit"
+  ],
+  "title": "SystemResult",
+  "type": "object"
+}

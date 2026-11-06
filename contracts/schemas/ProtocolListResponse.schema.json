@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "Capability": {
+      "enum": [
+        "attenuation",
+        "chain_binding",
+        "proof_of_possession",
+        "replay_protection",
+        "revocation",
+        "pqc",
+        "offline_verify",
+        "aggregate_policy",
+        "downgrade_protection"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "ProtocolInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "default": true,
+          "title": "Available",
+          "type": "boolean"
+        },
+        "capabilities": {
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "is_reference": {
+          "default": false,
+          "title": "Is Reference",
+          "type": "boolean"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "reimplementation": {
+          "title": "Reimplementation",
+          "type": "boolean"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "reimplementation",
+        "capabilities",
+        "description"
+      ],
+      "title": "ProtocolInfo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "protocols": {
+      "items": {
+        "$ref": "#/$defs/ProtocolInfo"
+      },
+      "title": "Protocols",
+      "type": "array"
+    }
+  },
+  "required": [
+    "protocols"
+  ],
+  "title": "ProtocolListResponse",
+  "type": "object"
+}

@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "algorithm": {
+      "title": "Algorithm",
+      "type": "string"
+    },
+    "public_key_b64": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Public Key B64"
+    },
+    "signature_b64": {
+      "title": "Signature B64",
+      "type": "string"
+    },
+    "signature_bytes": {
+      "minimum": 0,
+      "title": "Signature Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "algorithm",
+    "signature_b64",
+    "signature_bytes"
+  ],
+  "title": "SignatureComponent",
+  "type": "object"
+}

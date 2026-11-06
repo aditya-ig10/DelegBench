@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "EventType": {
+      "enum": [
+        "token_issued",
+        "delegated",
+        "invoke",
+        "decision",
+        "revoked",
+        "attack_attempt",
+        "alert",
+        "run_started",
+        "run_finished"
+      ],
+      "title": "EventType",
+      "type": "string"
+    },
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "description": "One line of `events.ndjson` and one SSE data frame.",
+  "properties": {
+    "actor": {
+      "title": "Actor",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Payload",
+      "type": "object"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "t_sim": {
+      "title": "T Sim",
+      "type": "number"
+    },
+    "t_wall_ns": {
+      "minimum": 0,
+      "title": "T Wall Ns",
+      "type": "integer"
+    },
+    "type": {
+      "$ref": "#/$defs/EventType"
+    }
+  },
+  "required": [
+    "run_id",
+    "seq",
+    "t_sim",
+    "t_wall_ns",
+    "type",
+    "actor"
+  ],
+  "title": "Event",
+  "type": "object"
+}

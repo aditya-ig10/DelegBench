@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "description": "Opaque simulated agent identity passed to adapter operations.",
+  "properties": {
+    "agent_id": {
+      "title": "Agent Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "agent_id"
+  ],
+  "title": "AgentHandle",
+  "type": "object"
+}
