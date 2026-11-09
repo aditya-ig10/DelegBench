@@ -1,12 +1,12 @@
 # STATUS
 
-Current wave: W0 (complete) → next W1 {N01, N02}
+Current wave: W1 (complete) → next W2 {N03, N04, N05, N06}
 
 | Wave | Node | Agent | Status | Notes |
 |---|---|---|---|---|
 | W0 | N00 | orchestrator | DONE | Bootstrap complete; `make lint`, `make test` green |
-| W1 | N01 | architect | PENDING | Contracts |
-| W1 | N02 | researcher | PENDING | Competitor research |
+| W1 | N01 | architect | DONE | Contracts frozen, gen-types deterministic, 27 contract tests green |
+| W1 | N02 | researcher | DONE | COVERAGE.md + per-system notes; all cited URLs resolve (verified) |
 | W2 | N03 | protocol-engineer | PENDING | Oracle |
 | W2 | N04 | crypto-engineer | PENDING | PQC core |
 | W2 | N05 | ui-engineer | PENDING | UI foundation |
@@ -34,3 +34,5 @@ None.
 ## Verification log
 
 - N00: `make lint` green (ruff check, ruff format --check, mypy strict). `make test` green (pytest, vitest placeholder with no tests). `.opencode/agents/` contains all 10 Appendix A agents.
+- N01: `make gen-types` produces `ui/src/types/api.ts` + `contracts/openapi.json` + 63 schemas, byte-identical on rerun; `pytest tests/contracts -q` 27 passed; `make lint` and `make test` green.
+- N02: `COVERAGE.md` has 12 system rows (11 prior art + VDAP), PyPI `capweave` 0.1.1 and `a1-ai` 404 findings recorded; 25 cited URLs spot-checked (all 200; 404s documented as not found); UNKNOWNs appended to DECISIONS.md.
