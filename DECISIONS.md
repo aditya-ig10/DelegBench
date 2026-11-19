@@ -88,3 +88,86 @@ agent assumption that affects interpretation goes here.
     resolver returned HTTP 403; peer-review/venue status unverified).
   - PyPI `capweave` exact version found: `0.1.1` (2026-12-18, MIT). PyPI `a1-ai`: not found
     (HTTP 404); relevant package is `a1identity` 2.8.0 (MIT OR Apache-2.0) and npm `a1-ai` 2.8.0.
+
+## W2 — N03 (Oracle)
+
+- **D3.1 Resource glob semantics**: hierarchical `/`-separated segments; leading/trailing/repeated
+  slashes normalized; empty resource = empty language (matches nothing, subset of everything);
+  `*` matches within one segment, a segment of only `*` matches one non-empty segment, `**`
+  matches zero or more whole segments; all other characters (including `?` and `[`) literal.
+  Containment is language inclusion via finite-automaton product check (not string comparison);
+  preorder, antisymmetry only up to language equality.
+- **D3.2 Caveats**: `max_*` keys are upper bounds on the matching request arg, `min_*` keys are
+  lower bounds; other numeric caveats compare by equality; bools/strings exact type+value.
+  Narrowing may add/tighten caveats; removing a parent caveat is widening. Missing request arg
+  fails the caveat; bounds inclusive; extra request args unrestricted.
+- **D3.3 Expiry/depth**: `expires_at=None` = infinite; valid iff `now < expires_at` (half-open);
+  child expiry <= parent expiry. Root depth 0, each delegation increments; link at index `i`
+  usable iff `max_depth is None or i <= max_depth`; child max_depth <= parent max_depth.
+- **D3.4 `authorized`**: true iff chain non-empty, no link `token_id`/`issuer_id` in revoked_set,
+  every link within its max depth and unexpired at `now`, every child scope subset of parent,
+  and leaf scope allows request. `audience` is not part of `Scope` and not evaluated by oracle.
+  Public API exported from `delegbench.oracle`; `tests/test_import_lint.py` enforces stdlib +
+  contracts only (96% test coverage).
+
+## W2 — N04 (PQC core)
+
+- **D4.1 Backend**: `liboqs-python` 0.17.0 with native liboqs 0.17.0 installed (`uv.lock`);
+  standard FIPS mechanism names `ML-DSA-44/65/87`, `SLH_DSA_PURE_SHA2_128S`, `ML-KEM-768`.
+  Legacy-only mechanism sets raise loudly (no Dilithium/Kyber/SPHINCS+ substitution).
+  `DELEGBENCH_PQC_BACKEND=liboqs|auto` works; `noble` raises explicit unavailable error because
+  section 6.6's fallback condition did not trigger (sidecar not created).
+- **D4.2 Domain/message binding**: signed message = `domain_tag || suite_id || payload`; tags
+  exported include `DELEGBENCH/v1/delegation-link`, distinct invocation-proof and revocation tags.
+  ML-DSA/SLH-DSA use `sign_with_ctx_str`/`verify_with_ctx_str` with the domain tag; Ed25519 has
+  no context API so only the in-message tag binds it.
+- **D4.3 Hybrid encoding**: length-prefixed Ed25519 + ML-DSA-65 components (4-byte big-endian
+  lengths); same full message/context to both; verify executes every component check even when
+  one fails/raises. FIPS 204 sizes verified exactly (44: 1312/2420, 65: 1952/3309, 87: 2592/4627;
+  Ed25519: 32/64); SLH-DSA-SHA2-128s 32/64 pk/sk, sig 7856 B.
+- **D4.4 KEM**: hybrid X25519 + ML-KEM-768; HKDF-SHA256 IKM = `ss_x25519 || ss_mlkem ||
+  SHA256(KEM_CONTEXT || encapsulation)`; AES-256-GCM 12-byte nonce; blob framing `DBKEM1` with
+  length-prefixed parts. `pqc/kem.py` exposes `seal`/`open`.
+- **D4.5 Benchmark**: representative 256-byte link payload + signature per hop; chain verification
+  latency measures per-link signature verification; quick mode 25 iterations (SLH capped at 3),
+  full default 1000 (SLH capped at 25), actual counts reported per suite; `--profile edge` maps to
+  contract `edge`, `--profile default` to `host`. CLI `src/delegbench/cli.py` currently has
+  `pqc-bench` only; N13 extends it (do not replace the command). Quick output written to
+  `results/pqc-bench-quick.json` (gitignored).
+- **D4.6 Host-only measurements**: PQC timings are host-machine measurements; docs/UI must state
+  they do not extrapolate to edge devices; `--profile edge` exists for target hardware.
+
+## W2 — N05 (UI foundation)
+
+- **D5.1 Stack**: Vite 8 + React 19 + TypeScript 5.9 + Tailwind 4 (CSS tokens) + shadcn components
+  (all 33 required components under `ui/src/components/ui/`), Recharts via shadcn chart,
+  `@xyflow/react`, dagre, TanStack Query/Table, Zustand, Zod, cmdk, sonner, framer-motion,
+  @noble/post-quantum (for N17), Playwright, Vitest + React Testing Library. `ui/package.json`
+  scripts: `dev`, `build`, `lint` (eslint + tsc), `test` (vitest run), `typecheck`, `preview`,
+  `screenshots`. `openapi-typescript` retained for `make gen-types`.
+- **D5.2 Shell/state**: app shell with sidebar, top bar (run selector, connection status, theme
+  toggle, SIMULATED badge), command palette (Cmd/Ctrl+K), shortcuts help (`?`), loading/empty/error
+  states, `DataProvenanceFooter` + `ChartFrame` (provenance wrapper mandatory for charts), typed
+  API client and TanStack Query hooks generated from `ui/src/types/api.ts`, Zustand playback/UI
+  stores, dark-first theme via small provider (`delegbench.theme`, localStorage) with light theme;
+  `next-themes` left installed for later shadcn ecosystem use. Placeholder pages render honest
+  empty states, no synthetic metrics/charts.
+- **D5.3 Screenshots**: Playwright script `ui/scripts/screenshots.mjs` renders shell at
+  375×812, 768×1024, 1440×900, saves PNGs to `ui/.artifacts/` (gitignored), checks no horizontal
+  overflow and zero page errors; uses reduced-motion/dark; starts Vite preview (port 4179) or dev.
+  shadcn-generated `cn` helper uses `cn@0.5.2`; app uses `@/lib/utils` (clsx + tailwind-merge).
+
+## W2 — N06 (Simulation engine)
+
+- **D6.1 Engine**: deterministic discrete-event priority queue with stable tie-break; simulated
+  clock plus `time.perf_counter_ns()` wall capture; per-component RNG streams derived from seed
+  (no global random); pluggable `NetworkModel` (latency, jitter, bandwidth, partition, offline
+  windows); `EventBus` appends NDJSON and fans out to callbacks (web-free; N13 adds SSE); actors
+  (`AgentActor`, `GatewayActor`), `MockMCPToolServer`, `MockA2AHop`, clock skew injection.
+  Sim imports only stdlib + `contracts` (import-lint test enforces; no web/UI imports).
+- **D6.2 Mock A2A semantics**: `MockA2AHop` validates target existence before emitting `delegated`;
+  max hops allowed when `hops + 1 <= max_hops`; excess emits `alert` with `a2a_max_hops`.
+- **D6.3 Determinism evidence**: same seed yields byte-identical `events.ndjson` after stripping
+  `t_wall_ns`, including cross-process hash-seed test. 10k-event throughput measured ~99.6k
+  events/s on this host (0.1004 s for 10,000 events; recorded in test output), not a benchmark
+  guarantee across machines.
