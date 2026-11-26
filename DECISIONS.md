@@ -171,3 +171,46 @@ agent assumption that affects interpretation goes here.
   `t_wall_ns`, including cross-process hash-seed test. 10k-event throughput measured ~99.6k
   events/s on this host (0.1004 s for 10,000 events; recorded in test output), not a benchmark
   guarantee across machines.
+
+## W3 — N08 (Baseline adapters)
+
+- **D8.1 Pinned libraries and truthfulness**: `macaroon` wraps `pymacaroons==0.13.0` (real
+  HMAC-SHA256 macaroons; `reimplementation: false`), `biscuit` wraps
+  `biscuit-python==0.5.0` (`import biscuit_auth`; real Ed25519 Biscuit blocks/Datalog;
+  `reimplementation: false`), and `rfc8693` marks `reimplementation: true` at version `0.1.0`
+  using `PyJWT==2.15.1` EdDSA + `cryptography` Ed25519 because RFC 8693 has no reference
+  implementation. All three are classical-only: requested suites are accepted and recorded
+  only as metadata, `Token.suite` reports the actual crypto (`hmac-sha256` or `ed25519`), and
+  none claims `Capability.PQC`.
+- **D8.2 Local scope semantics**: each adapter has its own duplicated `_scope.py` implementing
+  D3.1–D3.3 (glob resource automaton containment, caveat narrowing/request satisfaction,
+  half-open expiry `now < expires_at`, root depth 0 + `i <= max_depth`); adapters never import
+  `oracle/`, `attacks/` or `vdap/`. RFC 8693 rejects widened exchange scopes at the AS; Macaroon
+  and Biscuit append/accept them and the gateway denies with `attenuation_failed`.
+- **D8.3 RFC 8693 exchange model**: delegation is an in-memory AS exchange that checks holder
+  identity, parent revocation and scope subset, then mints a fresh EdDSA JWT with `chain`,
+  nested `act`, leaf `jti`/`sub`/`scope`, and `exp` for finite scope expiry. The gateway
+  introspects online; it does not claim `OFFLINE_VERIFY` because issuance/attenuation needs the
+  AS. PyJWT timestamp verification is disabled in favor of `Scope.expires_at` + injected
+  `adapter.clock` so synthetic expiry tests work; `aud` is fixed and not enforced by request
+  audience. No `attenuation_failed` reason code because widening fails the exchange before a
+  token exists. Revocation requires the recorded root authority when set.
+- **D8.4 Macaroon metadata**: each link is stored in a first-party caveat
+  `delegbench:link:v1:<base64url-json>` (canonical sorted JSON: index/JTI/issuer/subject/scope);
+  `Verifier.satisfy_general` satisfies only that prefix and `Verifier.verify` checks the root
+  HMAC. This is an internal simulation caveat vocabulary, not a general macaroon caveat
+  standard; third-party caveats are unsupported. Revocation is in-memory verifier state.
+- **D8.5 Biscuit metadata and wire determinism**: each block carries
+  `db_link(index, jti, issuer, subject, scope_json)`, read by `query_all`; a Datalog policy
+  compares `db_req_action` and `db_grant_action`, with Python leaf scope checks for resource and
+  caveats. `biscuit-python` generates random ephemeral next-keypairs when building/appending
+  blocks and exposes no deterministic RNG hook, so raw serialized Biscuit bytes differ between
+  identical runs even though JTIs/test clocks/decisions/traces are deterministic. This is an
+  honest deviation from byte-identical serialization: `tests/conformance/conftest.py` marks
+  Biscuit `byte_deterministic=False` and tests logical determinism plus per-run round trips.
+  Revocation checks both chain JTIs and native `revocation_ids`.
+- **D8.6 Model limits**: all adapters are bearer tokens at `invoke` (no holder POP), have no
+  replay protection/nonce cache, no audience evaluation (not in `Scope`), and no PQC. Keys and
+  revocation state are in-memory simulation only, not production or thread-safe. Shared
+  conformance lives in `tests/conformance/` with an extensible `AdapterSpec` factory list for
+  N11/N13; baseline tests in `tests/baselines/` exercise every declared reason code.
