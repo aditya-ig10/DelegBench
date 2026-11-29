@@ -214,3 +214,56 @@ agent assumption that affects interpretation goes here.
   revocation state are in-memory simulation only, not production or thread-safe. Shared
   conformance lives in `tests/conformance/` with an extensible `AdapterSpec` factory list for
   N11/N13; baseline tests in `tests/baselines/` exercise every declared reason code.
+
+## W3 — N07 (VDAP reference implementation)
+
+- **D7.1 Pipeline/reason codes**: `VdapAdapter` implements the section 7 nine-step pipeline with
+  distinct reason codes (`allowed`, `not_setup`, `malformed_token`, `suite_not_allowed`,
+  `identity_invalid`, `chain_binding_failed`, `attenuation_failed`, `temporal_invalid`,
+  `pop_invalid`, `proof_stale`, `replay_detected`, `revoked`, `audience_mismatch`,
+  `out_of_scope`) and a full trace; every code is covered by a test. VDAP implements its own
+  independent scope/glob subset check (`vdap/_scope.py`) and never imports the oracle.
+- **D7.2 Crypto/token model**: links signed via `delegbench.pqc` with domain tag
+  `DELEGBENCH/v1/delegation-link` and suite id in message; invocation proofs via
+  `DOMAIN_TAG_INVOCATION_PROOF`; revocations via `DOMAIN_TAG_REVOCATION`. Token payload stored
+  in contracts `Token` envelope with canonical JSON encoding + per-link `link_bytes`; suite is
+  fixed per chain (no cross-suite mixing); keys kept in memory only with public-key-hash agent
+  ids derived deterministically from seed.
+- **D7.3 Temporal/replay/revocation**: bounded clock skew (default 30s) with injectable clock;
+  invocation-proof test hooks allow crafted proofs; replay cache is bounded TTL with optional
+  persisted state that survives gateway restart; revocation list is signed by the root
+  authority and revoking a link jti revokes its subtree (gateway checks every link).
+- **D7.4 Evidence**: 161 tests, 97% coverage on `delegbench.adapters.vdap`; happy path passes at
+  depths 1, 4, 8 for all suites in `delegbench.pqc.SUITE_IDS`; serialize round-trip and
+  secret-leak checks green.
+
+## W3 — N09 (Benign workloads)
+
+- **D9.1 Generation**: deterministic RNG streams from `delegbench.sim.rng.derive_seed(seed,
+  "workload", name)`; `WorkloadConfig`/`DelegationNode`/`WorkloadInvocation`/`Workload` models
+  in `workloads/models.py`, generator in `workloads/generator.py`; presets quick(2,2), standard
+  (4,3), full(8,10) with `max_nodes` cap preserving a depth spine (full depth-8 fan-out-10 tree
+  infeasible); default 4 invocations/node.
+- **D9.2 Edge-legal cases**: >=15% edge-legal (observed 25–28.6% on seed 1); all six types
+  present (exact boundary, near-expiry within 5s skew evaluated at expiry-2.5s, max depth,
+  concurrent siblings, same-scope re-delegation, long 14-segment path). Labels solely from
+  `oracle.authorized`; intentionally unauthorized cases cover resource/action/caveat/expiry/
+  depth/revocation and match independent brute-force evaluator in tests (5 tests across seeds,
+  presets, strategies). Determinism byte-identical for same seed incl. cross-process hash seeds.
+
+## W3 — N10 (Frozen attack suite)
+
+- **D10.1 Registry**: 15 attack class modules / 23 concrete attack ids registered with
+  `AttackInfo` (class_number validated against `contracts.enums.AttackClassId`); success is only
+  `decision.allow and oracle_label == unauthorized`. `AttackContext` carries adapter (ABC only),
+  suite, seed, agents/holders, valid token/chain, request and oracle context; attempt metadata
+  embeds `oracle_context` + `holder_agent_id`; generator API `generate_attack(attack_id, ctx)`,
+  `generate_class`, `generate_all`. Test adapters `AlwaysAllow`/`AlwaysDeny` live in
+  `attacks/testing.py`.
+- **D10.2 Independence/freeze**: `tests/attacks/test_import_lint.py` whitelists imports to
+  stdlib, contracts, `adapters.base`, `delegbench.oracle`; attacks never import/read
+  `adapters/vdap`. Suite frozen with tag `attacks-frozen` at commit `0e020c3`; future attacks
+  must go in `attacks/post_freeze/` and be reported separately. `semantic_fragmentation` is
+  class 15, applicable to `aggregate_policy` systems and reported separately.
+- **D10.3 Evidence**: 24 tests; AlwaysAllow loses 23/23 attacks; AlwaysDeny wins all attacks and
+  has 100% false denial on authorized benign request; malformed tokens cleanly handled.
