@@ -267,3 +267,20 @@ agent assumption that affects interpretation goes here.
   class 15, applicable to `aggregate_policy` systems and reported separately.
 - **D10.3 Evidence**: 24 tests; AlwaysAllow loses 23/23 attacks; AlwaysDeny wins all attacks and
   has 100% false denial on authorized benign request; malformed tokens cleanly handled.
+
+## W3 — N14 (Broken verifiers sanity check)
+
+- **D14.1 Variants**: 8 broken variants in `src/delegbench/broken/variants.py` subclass the
+  correct `VdapAdapter` and disable exactly one defense: `skip_expiry`, `accept_widened_scope`,
+  `no_replay_cache`, `no_parent_hash`, `no_pop`, `ignore_revocation`,
+  `accept_classical_only_on_hybrid`, `no_depth_check`; each still allows benign authorized
+  requests. Registry exported from `delegbench.broken`.
+- **D14.2 Sanity method**: `tests/sanity/probes.py` defines protocol-level adversarial probes
+  mapped to the targeted attack classes and runs them against the reference verifier and each
+  variant; `tests/sanity/matrix.py` generates `docs/sanity_matrix.md` from the real test run
+  (no hand-entered values). Probes are direct verifier tests and are not N10 `AttackAttempt`s
+  or benchmark headline metrics (disclosed in the matrix). Each variant shows 100% detection
+  drop on its targeted class vs the reference, while other probed classes stay detected.
+  Covered targeted classes: expiry_edge, scope_widening, replay, chain_splicing,
+  use_after_revoke, stolen_token_no_key, suite_downgrade, depth_abuse (8 of 15; remaining
+  classes have no N14 probe). 28 sanity tests pass.
