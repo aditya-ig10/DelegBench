@@ -284,3 +284,86 @@ agent assumption that affects interpretation goes here.
   Covered targeted classes: expiry_edge, scope_widening, replay, chain_splicing,
   use_after_revoke, stolen_token_no_key, suite_downgrade, depth_abuse (8 of 15; remaining
   classes have no N14 probe). 28 sanity tests pass.
+
+## W4 — N11 (Competitor adapters)
+
+- **D11.1 CapWeave wrapper**: `CapWeaveAdapter` wraps pinned `capweave==0.1.1`
+  (`reimplementation=false`, version `0.1.1`) with real Ed25519 tokens, blinded caveats, PEP,
+  PoP, signed REL revocation and fan-out budgets. Its declared caps are attenuation,
+  chain_binding, offline_verify, proof_of_possession, replay_protection, revocation; it does not
+  claim PQC, aggregate_policy or downgrade_protection. Mapping accommodations (documented in
+  `src/delegbench/adapters/capweave/README.md`): CapWeave's strict depth decrease is encoded via a
+  large offset to match benchmark non-strict depth; resource/caveat exactness is enforced by the
+  adapter's own local lattice in addition to the PEP (conservative pattern approximation plus
+  blinded caveats); blinded-caveat salts and timestamps are deterministic from the seed for
+  simulation reproducibility; `Token.suite` is always `ed25519` with requested suite accepted as
+  metadata only. Reason codes: `allowed`, `not_setup`, `malformed_token`, `invalid_signature`,
+  `chain_binding_failed`, `attenuation_failed`, `depth_exceeded`, `expired`, `revoked`,
+  `pop_invalid`, `replay_detected`, `out_of_scope`.
+- **D11.2 A1 reimplementation**: `A1Adapter` (`reimplementation=true`, `2.8.0-reimpl`) reproduces
+  the minimum authentication/authorization subset of `spec/A1-PROTOCOL.md` v2.8.0 from the public
+  repo: `DelegationCert` fields/pre-image/fingerprint, `DyoloChain` root/hop binding,
+  `NarrowingMatrix` subset checks, deterministic `jti`, replay nonce consumption, expiry/depth,
+  fingerprint revocation. Honest deviations: keyed BLAKE2b (stdlib) substitutes for BLAKE3 because
+  `blake3` is not a dependency (wires not interoperable); `SubScopeProof` is a deterministic
+  signed scope commitment rather than full Merkle intent-tree proof; integer-second time with
+  zero drift tolerance; nonces are single-use so a chain is single-use; revocation is local (no
+  external RevocationStore); hybrid ML-DSA/PQC path, CBOR, receipts, passport storage,
+  Redis/Postgres and gateway HTTP service are omitted. Caps: attenuation, chain_binding,
+  offline_verify, replay_protection, revocation; no PoP, PQC, aggregate_policy or
+  downgrade_protection. Reason codes: `allowed`, `not_setup`, `malformed_token`,
+  `invalid_signature`, `chain_binding_failed`, `attenuation_failed`, `depth_exceeded`, `expired`,
+  `revoked`, `replay_detected`, `out_of_scope`.
+- **D11.3 AIP-style reimplementation**: `AipReimplAdapter` (`reimplementation=true`,
+  `0.6.0-reimpl`) models the AIP draft-02 JWT-chain behavior used as behavioral reference from
+  `sunilp/aip`: EdDSA JWT links joined by `~`, `prev` SHA-256 chain, `iss`/`sub`/`cnf` key
+  binding, tool/expiry/budget/domain narrowing walk and leaf tool authorization via PyJWT +
+  `cryptography`. `agent-identity-protocol` is not a dependency. Benchmark scope is mapped into
+  `aip_tools` plus a signed `aip_bench` companion claim, with exact lattice enforcement locally
+  (documented accommodation). Caps: attenuation, chain_binding, offline_verify only — V7
+  revocation, PoP, replay protection, PQC, aggregate_policy and downgrade protection are not
+  claimed; the known reference JWT `cnf`/`sub` binding and V7 revocation limits are recorded in
+  its README. Legacy compact JWT, Biscuit/Datalog chained mode, MCP/A2A middleware and gateway
+  services are omitted. Reason codes: `allowed`, `not_setup`, `malformed_token`,
+  `invalid_signature`, `chain_binding_failed`, `attenuation_failed`, `depth_exceeded`, `expired`,
+  `out_of_scope`.
+- **D11.4 Evidence**: `tests/competitors` 33 passed, `tests/conformance` 47 passed + 1 skipped
+  (AIP does not claim revocation), import-lint green for all adapters (no oracle/attacks/cross-
+  adapter imports); all three adapters added to the shared conformance `AdapterSpec` list.
+  No dependency was added beyond `capweave==0.1.1` pinned in `pyproject.toml`/`uv.lock` earlier;
+  skipped systems remain per D2.2.
+
+## W4 — N12 (Adaptive adversary)
+
+- **D12.1 Architecture**: `delegbench.adversary` exposes `AdaptiveConfig`, `adaptive_attack`,
+  `adaptive_attack_multi`, UCB1 bandit (`bandit.py`), six strategies (`.byte_mutation`,
+  `field_aware_mutation`, `chain_splicing`, `replay_perturbation`, `link_reordering`,
+  `suite_downgrade`), feedback state (`feedback.py`), CBOR/JSON/byte codecs, deterministic RNG
+  streams and frozen-attack context helpers. Budget checkpoints default to Q in
+  {10, 100, 1_000, 10_000}; success is only gateway allow + oracle unauthorized, matching N10.
+  Strategy selection consumes acceptance plus `reason_code` feedback. `replay_perturbation` uses
+  only adapter-observable unauthorized requests (not oracle-only revoked/expired state).
+- **D12.2 Independence**: `tests/adversary/test_import_lint.py` enforces stdlib/contracts,
+  `adapters.base`, `delegbench.oracle` and frozen `delegbench.attacks` public APIs only, forbids
+  the reference adapter name/imports, and restricts file I/O to `heldout.py` (held-out material
+  generation). No frozen attack module was modified (tag `attacks-frozen` unchanged).
+- **D12.3 Held-out split**: 100-seed pool (base 0) with 80 public seeds and 20 reserved held-out
+  seeds at positions `i % 5 == 4` (i.e. 5, 10, ..., 100). `generate_heldout_material()` writes
+  `manifest.json` plus 20 seed files into gitignored `src/delegbench/attacks/heldout/`; only the
+  generator/documentation are tracked.
+- **D12.4 Optional LLM attacker**: `llm_attacker` defaults to false and no network client is
+  bundled; enabling it requires an injected offline/local `LLMProvider`. N13 must wire the
+  `--llm-attacker` CLI flag to `AdaptiveConfig(llm_attacker=True, llm_provider=...)`.
+- **D12.5 Evidence**: `tests/adversary` 46 passed. Measured: AlwaysAllow 100% success (10/10) at
+  Q=10; AlwaysDeny 0 successes; VDAP ed25519 seed 7 Q=10 had 0 successes and identical curve,
+  strategy stats and reason counts on repeat. Same-seed curves are reproducible; document that
+  VDAP wall-clock timestamps can make raw serialized bytes differ across runs while decisions and
+  curve statistics remain reproducible. Stateful revocation replay classes are not observable via
+  the public `Adapter` interface without explicit state changes, and are reported honestly.
+
+## W4 — Verification
+
+- `make lint` green (ruff check, ruff format --check, mypy --strict, UI eslint + tsc).
+- `make test` green; `make gen-types` leaves no diff.
+- `pytest tests/competitors tests/conformance tests/adversary tests/test_import_lint.py`:
+  130 passed, 1 skipped.
