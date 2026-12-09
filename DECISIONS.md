@@ -367,3 +367,46 @@ agent assumption that affects interpretation goes here.
 - `make test` green; `make gen-types` leaves no diff.
 - `pytest tests/competitors tests/conformance tests/adversary tests/test_import_lint.py`:
   130 passed, 1 skipped.
+
+## W5 — N13 (Harness, metrics, API)
+
+- **D13.1 Harness modules**: `delegbench.harness` is split into `runner.py` (run execution,
+  attack/benign evaluation, adaptive curves, per-system aggregation), `stats.py`
+  (nearest-rank percentiles, Wilson intervals, deterministic percentile bootstrap, paired
+  bootstrap), `store.py` (atomic bundle I/O plus SQLite run index, filesystem source of
+  truth), `env.py` (pinned library versions, seeds, PQC suite provenance), `systems.py`
+  (adapter registry/metadata) and `inspection.py` (generic token inspection via
+  `deserialize`). Adapters never receive oracle labels.
+- **D13.2 Metric semantics**: detection and false denial use Wilson 95% intervals; zero-trial
+  cells are explicit N/A (`rate=None`, `ci_method="none"`), never 0 or 1. Detection is
+  reported both for all attacks and in-scope attacks (attacks whose `required_defense_cap`
+  the system claims; unclaimed classes contribute `na`, not pass). Latency p50/p95/p99 are
+  grouped by (suite, depth) with a seeded bootstrap p99 CI; token bytes by (suite, depth)
+  carry per-hop deltas. Benign evaluation runs each invocation on a fresh adapter state so a
+  legitimate call cannot consume replay/revocation state for later trials.
+- **D13.3 Honest revocation/audit metrics**: revocation propagation is derived from emitted
+  `revoked` and decision events (synchronous workload revocations genuinely take 0.0 s of
+  simulated time; `None` when no revocation decision was observed). Audit completeness is
+  reconstructed from the written events (benign chains require `decision` plus matching
+  `token_issued`/`delegated` link events with parent and depth; attack chains require
+  matching `decision` and `attack_attempt` chain ids). The quick bundle honestly reports
+  `capweave` 105/153 reconstructable chains; it is not forced to 100%.
+- **D13.4 Results bundles**: each run writes `summary.json`, `events.ndjson`,
+  `decisions.ndjson`, `env.json`, `run.json` and a digest manifest `bundle.json`. The
+  manifest is written after `run_finished` and the final `run.json` so its hashes match the
+  committed bundle files. Every bundle records Python/library versions (`env.json`), seeds,
+  PQC suites and the git commit.
+- **D13.5 API and OpenAPI parity**: `src/delegbench/api/app.py` implements the frozen
+  contract surface plus the contract's PQC lab/inspection endpoints; `app.openapi()` equals
+  `contracts/openapi.json` byte-for-byte (tested). SSE `/runs/{id}/events` replays stored
+  events in `seq` order with `replay`, `speed` and `from_seq` controls and drains final
+  events for terminal runs. Lab private keys live in memory only.
+- **D13.6 CLI and optional LLM attacker**: `delegbench run` supports quick/standard/full/custom
+  presets, system/suite/seed/depth/fan-out/narrowing/attack filters, adaptive budgets and
+  `--results-dir`. Per D12.4, `--llm-attacker` is off by default and requires an explicit
+  offline provider via `--llm-provider MODULE:FACTORY` plus adaptive mode; invalid
+  combinations fail before a run is created rather than being silently ignored.
+- **D13.7 Evidence**: `tests/api` + `tests/harness` add 56 tests (765 pytest passed, 1 skipped,
+  including existing suites); `delegbench run --preset quick` wrote a schema-valid bundle
+  (7 systems, 1071 decisions, 2261 events, 7 adaptive curves, manifest digests verified);
+  `make lint`, `make test` and `make gen-types` (clean diff) green.
