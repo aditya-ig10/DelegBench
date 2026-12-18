@@ -410,3 +410,58 @@ agent assumption that affects interpretation goes here.
   including existing suites); `delegbench run --preset quick` wrote a schema-valid bundle
   (7 systems, 1071 decisions, 2261 events, 7 adaptive curves, manifest digests verified);
   `make lint`, `make test` and `make gen-types` (clean diff) green.
+
+
+## W6 — UI nodes (N15–N18)
+
+- **D6.1 Live simulation data flow**: `ui/src/features/live/` derives every graph node,
+  edge state and event-log row from recorded harness events only. `useRunEventStream`
+  consumes the API SSE endpoint with replay, deduplicates by `seq`, and reconnects on stream
+  loss; `buildLiveGraph`/`timeline` are pure functions covered by unit tests. No UI mock data
+  is used on the live page.
+- **D6.2 Live components (N15)**: Added `DelegationGraph` (React Flow graph plus accessible
+  list view, state colors and reason codes), `PlaybackControls` (play/pause, step, next
+  denial, restart, speed, scrubber, lens and compare controls), `EventLog`,
+  `RunConfigDrawer` (validated real `POST /runs`), `EntityDetailsSheet`,
+  `LiveSimulationPanel` and rewired `LiveSimulationPage`. State presentation maps live in
+  `state-presentation.ts`; `DelegationGraph` exposes edge path test ids for e2e checks.
+- **D6.3 Prior W6 defects fixed**: Results seed-scope export now labels `derivedFromDecisions`
+  selections as subset; token-diff size delta always shows its sign; adaptive-curve test
+  expected rate corrected to the harness value; live event-stream effect no longer performs
+  synchronous state updates; graph-model lint issue removed.
+- **D6.4 Harness/API fixes**: `runner.execute_run` now publishes the completed bundle
+  manifest before marking `run.json` terminal (with `tests/harness/test_store.py` coverage);
+  API adds `CORSMiddleware` for local Vite dev/preview origins so the browser UI can fetch
+  and open SSE streams against the FastAPI server. Both are simulation-only dev plumbing;
+  no contract or metric semantics changed.
+- **D6.5 N15 verification**: `pnpm -C ui lint`, `pnpm -C ui build`, `pnpm -C ui test`
+  (21 files, 206 tests), `make lint`, `make test`, and `make gen-types` are green.
+  `live-simulation.e2e.ts` passed against FastAPI on :8010 and Vite on :5173: created a
+  quick run from the UI, verified delegated nodes appear, allow/deny edge strokes equal the
+  `--allow`/`--deny` CSS colors, denial labels carry reason tooltips, and pause, step, scrub
+  and restart all work. The Playwright config is still owned by N19 (no config committed
+  here); N16–N18 e2e and final wave checks were completed later in D6.6–D6.8.
+- **D6.6 N16 results verification**: Added `ui/src/features/results/__tests__/results-explorer.e2e.ts`
+  and `no-hardcoded-chart-data.test.ts`. The browser test selects a real completed adaptive
+  multi-system quick run from `/runs`, verifies run metadata and leaderboard, iterates every
+  results tab asserting chart frames carry `data-provenance-footer` with run id, `SIMULATED`
+  and simulation-only text, then checks downloaded CSV/JSON filenames, headers, row count,
+  payload format, seed scope and system list. The honesty test reads all Recharts/ChartContainer
+  source files under `ui/src` (excluding tests and shadcn chart wrapper) and rejects inline
+  `data={[...` literals, numeric chart point objects and literal `*Data/*Series/*Points`
+  bindings; it includes planted-bad and derived-data controls. This is a grep-style guard, not
+  a claim that every numeric literal in chart config (ticks/radii/timeouts) is absent.
+- **D6.7 N17/N18 verification**: Existing PQC Playwright suite passed 4/4 (ML-DSA-44
+  keygen/sign/browser verify/tamper, hybrid downgrade, KEM seal bytes, benchmark provenance).
+  Added `ui/src/features/attacks/__tests__/attack-lab.e2e.ts`: (1) launches the default
+  selected-class adaptive quick run, waits for terminal `completed`, and confirms the curve
+  point for budget 100 and attempt feed populate without reload; (2) submits the raw JSON
+  non-narrowing test token to `/inspector`, confirms `attenuation` / `scope_not_narrower`,
+  chain link 1 highlighted with a failing badge and link 0 not failing. The token is a test
+  fixture only; all production chart data remains API-derived.
+- **D6.8 W6 end-to-end and race hardening**: A parallel 4-worker e2e run exposed an N15 race:
+  the live test recorded `completedNodeCount` before the run finished streaming. The test now
+  waits for `live-run-status` = `completed` and a stable node count before snapshotting.
+  Full temporary-config run: 8/8 Playwright tests green. Final `make lint`, `make test`
+  (765 pytest passed, 1 skipped; 22 vitest files / 210 tests) and `make gen-types` (clean diff)
+  green. Temp config/results were removed; N19 still owns the committed config and `ui/e2e/`.
