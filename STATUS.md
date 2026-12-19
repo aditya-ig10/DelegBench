@@ -1,6 +1,6 @@
 # STATUS
 
-Current wave: W8 COMPLETE (N00–N21 DONE)
+Current wave: W6 DONE; next wave W7 pending — {N19, N20}
 
 | Wave | Node | Agent | Status | Notes |
 |---|---|---|---|---|
@@ -23,9 +23,9 @@ Current wave: W8 COMPLETE (N00–N21 DONE)
 | W6 | N16 | ui-engineer | DONE | Real quick bundle, provenance footers, CSV/JSON exports, no-hardcoded-data lint and Playwright e2e green |
 | W6 | N17 | ui-engineer | DONE | 4 Playwright e2e tests green: ML-DSA-44 keygen/sign/browser verify/tamper, hybrid, KEM, benchmark provenance |
 | W6 | N18 | ui-engineer | DONE | 2 Playwright e2e tests green: adaptive budget curve/feed and token inspector failing-link decode |
-| W7 | N19 | qa-engineer | DONE | 20 Playwright e2e green; axe/keyboard/visual/perf/error states; 12 baselines |
-| W7 | N20 | architect | DONE | `delegbench report`: LaTeX tables, SVG figures, per-run docs; root REPRODUCE + threats; CI clean-clone reproduction |
-| W8 | N21 | auditor | DONE | Integrity audit 10/10 PASS; item 9 initial FAIL fixed by N20 follow-up `20b3557`; `docs/AUDIT.md` written |
+| W7 | N19 | qa-engineer | PENDING | E2E and visual QA |
+| W7 | N20 | architect | PENDING | Docs and paper exports |
+| W8 | N21 | auditor | PENDING | Integrity audit |
 
 ## Blockers
 
@@ -53,7 +53,3 @@ None.
 - N17: `pqc-lab.e2e.ts` passed 4/4 against live API + Vite: ML-DSA-44 keygen via API, sign, in-browser verify, one-byte tamper rejection; hybrid downgrade rejection without false full-verification claims; KEM seal byte breakdown; host benchmark charts with provenance footers.
 - N18: `attack-lab.e2e.ts` passed 2/2 against live API + Vite: launched a selected-class adaptive quick run from the Attack Lab, observed completion and the published adaptive curve point (budget 100) plus attempt feed without reload; decoded a raw JSON VDAP token in the Inspector, saw `attenuation` / `scope_not_narrower`, and confirmed link 0 is not failing while link 1 is highlighted with a failing badge.
 - W6 full e2e: 4 e2e files / 8 Playwright tests passed in parallel (live simulation, results explorer, PQC lab, attack lab + inspector). Temporary config removed; N19 still owns `ui/e2e/` and the committed Playwright config. Final `make lint`, `make test` (765 pytest passed, 1 skipped; 22 vitest files / 210 tests), and `make gen-types` (clean diff) green.
-- N19: `make e2e` green (20 tests, 4 workers, ~1.1 min): N15–N18 feature flows plus committed `ui/e2e/` accessibility, keyboard, API-down/failed-run error states, initial-load and 500-node graph performance, and 12 visual baselines (375/768/1440 × light/dark for Results and Live). Axe reports no serious/critical violations on Dashboard, Runs, Results, Live, PQC Lab, Attack Lab, Token Inspector, Command palette and Shortcuts in both themes. Fixed real a11y defects: seed-filter trigger name/visible-text mismatch, Slider thumb labels, event-log scroll focusability, PQC suite card accessible names, light warn contrast, CommandList separator role; improved top-bar responsiveness at 768px. `pnpm -C ui lint`, `pnpm -C ui test` (22 files / 210 tests), `make lint`, `make test` and `make gen-types` green.
-- N20: `pytest tests/harness/test_export.py -q` 7 passed; `delegbench report` on real quick bundle (`run-20261226T124223Z-295de285`) wrote 5 LaTeX tables, 14 SVGs and 3 documents; all SVGs parse as XML. Exact root `REPRODUCE.md` quick run + report commands passed from a clean clone at a fresh temp checkout (new run, 5 tables, 14 figures, 3 docs). CI adds the same clean-clone quick run and artifact checks. `make lint`, `make test` (772 pytest passed, 1 skipped; 22 vitest files / 210 tests) and `make gen-types` (no generated diff) green.
-- N20 follow-up (routed from N21 item 9): `pytest tests/harness/test_export.py -q` 8 passed; commit `20b3557` adds derived VDAP latency/token-size losses to generated per-run `THREATS_TO_VALIDITY.md` plus `docs/threats_to_validity.md` §8 with clean-run provenance and PQC/denial-path caveats. True clean-clone re-verification at commit `982dab5` ran `uv sync --locked`, quick run `run-20261226T145954Z-d5a70b00` (`git_dirty=false`, 1071 decisions, 7 systems) and report (5 tables, 14 figures, 3 docs); original N20 temp clone was found dirty and is not used as evidence.
-- N21: `docs/AUDIT.md` records all 10 checklist items **PASS** (item 9 initially FAIL → N20 fix → re-audited PASS). Targeted: 18 import-lint, 63 determinism/sanity/export/secrets, 4 UI no-hardcoded-chart-data tests passed. All 19 repo results bundles have valid `env.json`/`summary.json` with 19 pinned library names. `make lint` green, `make test` green (full pytest 774 passed, 1 skipped; 22 vitest files / 210 tests), `make gen-types` clean diff, `git diff --exit-code` exit 0.
