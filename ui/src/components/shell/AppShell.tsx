@@ -1,9 +1,10 @@
 import { useEffect, type ReactNode } from "react";
 
-import { CommandPalette } from "@/components/shell/CommandPalette";
 import { AppSidebar } from "@/components/shell/AppSidebar";
+import { CommandPalette } from "@/components/shell/CommandPalette";
 import { ShortcutsHelp } from "@/components/shell/ShortcutsHelp";
 import { TopBar } from "@/components/shell/TopBar";
+import { GuideOverlay } from "@/features/guide/GuideOverlay";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useUiStore } from "@/stores/ui-store";
 
@@ -44,20 +45,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider defaultOpen>
       <AppSidebar />
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 bg-background">
         <TopBar />
-        <div className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-          <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">{children}</div>
-        </div>
-        <footer className="border-t border-border/60 px-4 py-3 text-[11px] text-muted-foreground sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2">
-            <span>DelegBench — research benchmark · simulation only, keys live in memory.</span>
-            <span className="font-mono tracking-wider">CONTRACTS 1.0.0</span>
+        <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
+          <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-7">
+            {children}
+          </div>
+        </main>
+        <footer className="border-t border-border px-4 py-3.5 text-xs text-muted-foreground sm:px-8">
+          <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2">
+            <span>
+              DelegBench · research sandbox. Simulation only, keys live in memory.
+            </span>
+            <span className="font-mono text-[11px] text-muted-foreground">contracts 1.0.0</span>
           </div>
         </footer>
       </SidebarInset>
       <CommandPalette />
       <ShortcutsHelp />
+      <GuideOverlay />
     </SidebarProvider>
   );
 }
