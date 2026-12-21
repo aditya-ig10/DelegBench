@@ -1,6 +1,6 @@
 # STATUS
 
-Current wave: W6 DONE; next wave W7 pending — {N19, N20}
+Current wave: W7 (N19 DONE, N20 pending) → next W8 N21
 
 | Wave | Node | Agent | Status | Notes |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ Current wave: W6 DONE; next wave W7 pending — {N19, N20}
 | W6 | N16 | ui-engineer | DONE | Real quick bundle, provenance footers, CSV/JSON exports, no-hardcoded-data lint and Playwright e2e green |
 | W6 | N17 | ui-engineer | DONE | 4 Playwright e2e tests green: ML-DSA-44 keygen/sign/browser verify/tamper, hybrid, KEM, benchmark provenance |
 | W6 | N18 | ui-engineer | DONE | 2 Playwright e2e tests green: adaptive budget curve/feed and token inspector failing-link decode |
-| W7 | N19 | qa-engineer | PENDING | E2E and visual QA |
+| W7 | N19 | qa-engineer | DONE | 20 Playwright e2e green; axe/keyboard/visual/perf/error states; 12 baselines |
 | W7 | N20 | architect | PENDING | Docs and paper exports |
 | W8 | N21 | auditor | PENDING | Integrity audit |
 
@@ -53,3 +53,4 @@ None.
 - N17: `pqc-lab.e2e.ts` passed 4/4 against live API + Vite: ML-DSA-44 keygen via API, sign, in-browser verify, one-byte tamper rejection; hybrid downgrade rejection without false full-verification claims; KEM seal byte breakdown; host benchmark charts with provenance footers.
 - N18: `attack-lab.e2e.ts` passed 2/2 against live API + Vite: launched a selected-class adaptive quick run from the Attack Lab, observed completion and the published adaptive curve point (budget 100) plus attempt feed without reload; decoded a raw JSON VDAP token in the Inspector, saw `attenuation` / `scope_not_narrower`, and confirmed link 0 is not failing while link 1 is highlighted with a failing badge.
 - W6 full e2e: 4 e2e files / 8 Playwright tests passed in parallel (live simulation, results explorer, PQC lab, attack lab + inspector). Temporary config removed; N19 still owns `ui/e2e/` and the committed Playwright config. Final `make lint`, `make test` (765 pytest passed, 1 skipped; 22 vitest files / 210 tests), and `make gen-types` (clean diff) green.
+- N19: `make e2e` green (20 tests, 4 workers, ~1.1 min): N15–N18 feature flows plus committed `ui/e2e/` accessibility, keyboard, API-down/failed-run error states, initial-load and 500-node graph performance, and 12 visual baselines (375/768/1440 × light/dark for Results and Live). Axe reports no serious/critical violations on Dashboard, Runs, Results, Live, PQC Lab, Attack Lab, Token Inspector, Command palette and Shortcuts in both themes. Fixed real a11y defects: seed-filter trigger name/visible-text mismatch, Slider thumb labels, event-log scroll focusability, PQC suite card accessible names, light warn contrast, CommandList separator role; improved top-bar responsiveness at 768px. `pnpm -C ui lint`, `pnpm -C ui test` (22 files / 210 tests), `make lint`, `make test` and `make gen-types` green.
