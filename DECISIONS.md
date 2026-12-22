@@ -472,3 +472,30 @@ agent assumption that affects interpretation goes here.
 - **D19.2 Coverage**: accessibility audits nine surfaces in both themes via axe WCAG 2 A/AA tags and fails on serious/critical violations; keyboard navigation covers tab focus, command palette search/arrows/enter, Escape, `?` shortcuts, sidebar links and theme toggle; error-state tests block API calls and mock a failed run (asserting no charts or graph nodes render); performance budgets cover initial load and a test-only synthetic 500-link SSE fixture (502 nodes) plus list-view interaction; 12 masked screenshot baselines cover Results and Live at 375/768/1440 in light/dark. The synthetic SSE payload exists only inside the Playwright test fixture and is never a production or results-bundle data source.
 - **D19.3 Fixes found by N19 QA**: removed the seed-filter trigger `aria-label` that omitted its visible text; pass Slider `aria-label`/`aria-labelledby`/`aria-valuetext` to the thumb; made the event-log scroll region focusable; removed the PQC suite-card `aria-label` so the visible text forms the accessible name (unit test updated to regex); darkened light `--primary`/`--muted-foreground`/`--warn` and removed opacity-dimmed muted text; replaced the command palette separator with a presentational hidden divider so the listbox owns only allowed children; waited for Select/modal close transitions before audits; made the top bar hide breadcrumb/connection labels below `lg` and shrink the run selector at `md` so controls no longer overlap at 768px.
 - **D19.4 Verification**: `make e2e` 20/20 passed; `pnpm -C ui lint` green; `pnpm -C ui test` 22 files / 210 tests passed; final `make lint`, `make test`, `make gen-types` clean.
+
+## W7 — N20 (Docs and paper exports)
+
+- **D20.1 Report export module**: `src/delegbench/harness/export.py` derives every generated
+  artifact from `summary.json` and `env.json`. `generate_report(store, run_id, output_dir=None)`
+  writes to `<bundle>/report` by default: LaTeX tables `detection_by_attack.tex` (all-attacks and
+  in-scope views), `false_denial.tex` (per system and workload case), `latency_by_depth.tex`,
+  `token_size_by_depth.tex`, `provenance.tex`; SVG figures mirroring UI chart definitions
+  (detection heatmap/bars, false denial by system/case, per-suite latency p50/p99, token bytes,
+  adaptive curves when present); documents `README.md`, `REPRODUCE.md` and
+  `THREATS_TO_VALIDITY.md`. Missing/out-of-scope values render `N/A`, never zero; reimplementations
+  carry a `\dagger` mark and post-freeze attacks `\ddagger`. Wilson intervals reuse
+  `harness.stats.wilson_interval`. Tables require `booktabs` and `graphicx`.
+- **D20.2 CLI**: `delegbench report <run_id>` supports `--output/-o` and `--results-dir`; missing
+  `summary.json`/`env.json` exits 1 with a clear error. No bundle is mutated except the optional
+  `report/` directory; all report files are deterministic functions of the bundle inputs.
+- **D20.3 Docs and CI**: root `REPRODUCE.md` documents locked setup, exact quick/standard/full
+  commands, seeds, report commands, pinned-version extraction from `env.json`, PQC/UI checks and
+  determinism limits. `docs/threats_to_validity.md` is the project-level draft covering author
+  bias, reimplementation fidelity, simulation-only limits, host-only PQC timings, semantic/attack
+  coverage, statistical limits and provenance. `docs/architecture.md`, `docs/threat_model.md`
+  and `README.md` link the exports. `.github/workflows/ci.yml` runs the documented quick
+  run + report flow from a clean clone and checks expected artifacts.
+- **D20.4 Evidence**: 7 targeted export/CLI tests pass; report generated on a real quick bundle
+  (5 tables, 14 SVG figures, 3 documents; all SVG parsed); exact root `REPRODUCE.md` quick
+  commands passed from a fresh temporary git clone with `uv sync --locked`; `make lint`,
+  `make test` (772 pytest passed, 1 skipped; 210 vitest passed) and `make gen-types` clean.
