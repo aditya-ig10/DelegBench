@@ -1,21 +1,7 @@
-import "@xyflow/react/dist/style.css";
-
+import { motion } from "framer-motion";
 import {
-  Background,
-  BaseEdge,
-  Controls,
-  EdgeLabelRenderer,
-  Handle,
-  MarkerType,
-  Position,
-  ReactFlow,
-  getBezierPath,
-  type Edge,
-  type EdgeProps,
-  type Node,
-  type NodeProps,
-} from "@xyflow/react";
-import {
+  ArrowDown,
+  ArrowRight,
   GitBranch,
   KeyRound,
   ListTree,
@@ -24,15 +10,16 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
+import { EASE_PREMIUM } from "@/components/motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatBytes, formatLatency } from "../event-model";
 import {
   AUTHORITY_NODE_ID,
   GATEWAY_NODE_ID,
-  graphTopologyKey,
   sortedGraphEdges,
   sortedGraphNodes,
   stateLabel,
@@ -40,15 +27,8 @@ import {
   type LiveGraph,
   type LiveNode,
 } from "../graph-model";
-import {
-  EDGE_STATE_COLOR,
-  NODE_STATE_CLASS,
-  NODE_STATE_ICON,
-  NODE_STATE_TEXT,
-} from "../state-presentation";
-import { layoutGraph } from "../layout";
+import { NODE_STATE_CLASS, NODE_STATE_ICON, NODE_STATE_TEXT } from "../state-presentation";
 import type { EntityState } from "../types";
-import { cn } from "@/lib/utils";
 
 const NODE_KIND_ICON: Record<LiveNode["kind"], LucideIcon> = {
   authority: KeyRound,
@@ -64,171 +44,252 @@ const NODE_KIND_LABEL: Record<LiveNode["kind"], string> = {
   attacker: "Attacker",
 };
 
-type LiveNodeData = { node: LiveNode } & Record<string, unknown>;
-type LiveEdgeData = {
-  edge: LiveEdge;
-  onSelectEdge: (id: string) => void;
-} & Record<string, unknown>;
+type StateFilter = "all" | "denied" | "allowed" | "revoked";
 
-type LiveNodeType = Node<LiveNodeData, "liveNode">;
-type LiveEdgeType = Edge<LiveEdgeData, "liveEdge">;
-
-function LiveNodeCard({ data, selected }: NodeProps<LiveNodeType>) {
-  const node = data.node;
-  const StateIcon = NODE_STATE_ICON[node.state];
-  const KindIcon = NODE_KIND_ICON[node.kind];
-  const isGateway = node.id === GATEWAY_NODE_ID;
-  const isAuthority = node.id === AUTHORITY_NODE_ID;
-  return (
-    <div
-      data-testid={`graph-node-${node.id}`}
-      data-state={node.state}
-      title={node.reasonCode ? `Reason: ${node.reasonCode}` : undefined}
-      className={cn(
-        "w-[236px] rounded-lg border px-3 py-2 text-left shadow-sm transition-colors",
-        NODE_STATE_CLASS[node.state],
-        selected && "ring-2 ring-ring ring-offset-1 ring-offset-background",
-        isGateway && "border-vdap/60",
-        isAuthority && "border-double",
-      )}
-    >
-      <Handle type="target" position={Position.Top} className="!size-1.5 !border-0 !bg-border" />
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-          <KindIcon className="size-3 shrink-0" aria-hidden="true" />
-          <span className="truncate">{NODE_KIND_LABEL[node.kind]}</span>
-        </span>
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1 font-mono text-[9px] font-medium uppercase tracking-wider",
-            NODE_STATE_TEXT[node.state],
-          )}
-        >
-          <StateIcon className="size-3" aria-hidden="true" />
-          {stateLabel(node.state)}
-        </span>
-      </div>
-      <div className="mt-1 truncate text-xs font-medium text-foreground" title={node.label}>
-        {node.label}
-      </div>
-      <div className="truncate font-mono text-[10px] text-muted-foreground" title={node.sublabel}>
-        {node.sublabel}
-      </div>
-      {node.reasonCode ? (
-        <div
-          data-testid={`graph-node-reason-${node.id}`}
-          className={cn(
-            "mt-1 truncate font-mono text-[10px]",
-            NODE_STATE_TEXT[node.state],
-          )}
-          title={node.reasonCode}
-        >
-          {node.reasonCode}
-        </div>
-      ) : null}
-      <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
-        <span>
-          {node.decisionCount > 0
-            ? `${node.allowCount} allow · ${node.denyCount} deny`
-            : "no decisions yet"}
-        </span>
-        <span>{node.tokenBytes !== null ? formatBytes(node.tokenBytes) : node.depth !== null ? `depth ${node.depth}` : ""}</span>
-      </div>
-      <Handle type="source" position={Position.Bottom} className="!size-1.5 !border-0 !bg-border" />
-    </div>
-  );
+interface StageGroup {
+  key: string;
+  label: string;
+  hint: string;
+  nodes: LiveNode[];
 }
 
-function LiveEdgeView({
-  id,
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
-  sourcePosition,
-  targetPosition,
-  data,
-  selected,
-  markerEnd,
-}: EdgeProps<LiveEdgeType>) {
-  const edge = data?.edge;
-  if (!edge) {
+function groupIntoStages(nodes: LiveNode[]): StageGroup[] {
+  const authorities: LiveNode[] = [];
+  const gateways: LiveNode[] = [];
+  const attackers: LiveNode[] = [];
+  const byDepth = new Map<number, LiveNode[]>();
+  const otherLinks: LiveNode[] = [];
+
+  for (const node of nodes) {
+    if (node.id === AUTHORITY_NODE_ID || node.kind === "authority") {
+      authorities.push(node);
+    } else if (node.id === GATEWAY_NODE_ID || node.kind === "gateway") {
+      gateways.push(node);
+    } else if (node.kind === "attacker") {
+      attackers.push(node);
+    } else if (typeof node.depth === "number" && Number.isFinite(node.depth)) {
+      const bucket = byDepth.get(node.depth);
+      if (bucket) {
+        bucket.push(node);
+      } else {
+        byDepth.set(node.depth, [node]);
+      }
+    } else {
+      otherLinks.push(node);
+    }
+  }
+
+  const stages: StageGroup[] = [];
+  if (authorities.length > 0) {
+    stages.push({
+      key: "stage-authority",
+      label: "Origin",
+      hint: "Root issuer",
+      nodes: authorities,
+    });
+  }
+
+  const sortedDepths = Array.from(byDepth.keys()).sort((a, b) => a - b);
+  for (const depth of sortedDepths) {
+    stages.push({
+      key: `stage-depth-${depth}`,
+      label: `Depth ${depth}`,
+      hint: depth === 0 ? "Root tokens" : `Delegated hop ${depth}`,
+      nodes: byDepth.get(depth) ?? [],
+    });
+  }
+
+  if (otherLinks.length > 0) {
+    stages.push({
+      key: "stage-links-other",
+      label: "Links",
+      hint: "Additional delegation links",
+      nodes: otherLinks,
+    });
+  }
+
+  if (gateways.length > 0) {
+    stages.push({
+      key: "stage-gateway",
+      label: "Enforcement",
+      hint: "Gateway decision point",
+      nodes: gateways,
+    });
+  }
+
+  if (attackers.length > 0) {
+    stages.push({
+      key: "stage-attacker",
+      label: "Adversary",
+      hint: "Attacker traffic",
+      nodes: attackers,
+    });
+  }
+
+  return stages;
+}
+
+/**
+ * Returns the set of node ids connected directly or transitively to `focusId`
+ * (ancestors and descendants), so hovering/selecting cleanly highlights a path.
+ */
+function buildLineageSet(focusId: string | null, edges: LiveEdge[]): Set<string> | null {
+  if (!focusId) {
     return null;
   }
-  const [path, labelX, labelY] = getBezierPath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
-  });
-  const color = EDGE_STATE_COLOR[edge.state];
-  const StateIcon = NODE_STATE_ICON[edge.state];
-  const label = edge.label;
-  return (
-    <>
-      <BaseEdge
-        id={id}
-        data-testid={`graph-edge-path-${edge.id}`}
-        data-state={edge.state}
-        data-reason={edge.reasonCode ?? ""}
-        path={path}
-        markerEnd={markerEnd}
-        style={{
-          stroke: color,
-          strokeWidth: selected ? 2.5 : edge.state === "valid" ? 1.25 : 2,
-          strokeDasharray: edge.state === "denied" ? "6 4" : undefined,
-        }}
-      />
-      <EdgeLabelRenderer>
-        <button
-          type="button"
-          data-testid={`graph-edge-${edge.id}`}
-          data-state={edge.state}
-          title={
-            edge.reasonCode
-              ? `${stateLabel(edge.state)} · reason ${edge.reasonCode}`
-              : `${stateLabel(edge.state)} · ${label}`
-          }
-          onClick={(event) => {
-            event.stopPropagation();
-            data?.onSelectEdge(edge.id);
-          }}
-          style={{
-            transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
-            pointerEvents: "all",
-          }}
-          className={cn(
-            "nodrag nopan absolute max-w-[210px] rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[9px] leading-tight text-foreground shadow-xs transition-colors hover:border-ring",
-            selected && "ring-2 ring-ring",
-          )}
-        >
-          <span className="flex items-center gap-1">
-            <StateIcon className={cn("size-2.5 shrink-0", NODE_STATE_TEXT[edge.state])} aria-hidden="true" />
-            <span className="truncate">{label}</span>
-          </span>
-          {edge.reasonCode ? (
-            <span className={cn("mt-0.5 block truncate font-medium", NODE_STATE_TEXT[edge.state])}>
-              {edge.reasonCode}
-            </span>
-          ) : null}
-          {edge.decisionCount > 0 ? (
-            <span className="mt-0.5 block text-[8px] tabular-nums text-muted-foreground">
-              {edge.allowCount} allow · {edge.denyCount} deny
-            </span>
-          ) : null}
-        </button>
-      </EdgeLabelRenderer>
-    </>
-  );
+  const parents = new Map<string, string[]>();
+  const children = new Map<string, string[]>();
+
+  for (const edge of edges) {
+    const pList = parents.get(edge.target);
+    if (pList) pList.push(edge.source);
+    else parents.set(edge.target, [edge.source]);
+
+    const cList = children.get(edge.source);
+    if (cList) cList.push(edge.target);
+    else children.set(edge.source, [edge.target]);
+  }
+
+  const visited = new Set<string>([focusId]);
+  const walk = (start: string, adjacency: Map<string, string[]>) => {
+    const stack = [start];
+    while (stack.length > 0) {
+      const current = stack.pop()!;
+      for (const next of adjacency.get(current) ?? []) {
+        if (!visited.has(next)) {
+          visited.add(next);
+          stack.push(next);
+        }
+      }
+    }
+  };
+
+  walk(focusId, parents);
+  walk(focusId, children);
+  return visited;
 }
 
-const nodeTypes = { liveNode: LiveNodeCard };
-const edgeTypes = { liveEdge: LiveEdgeView };
+interface StageCardProps {
+  node: LiveNode;
+  incomingEdges: LiveEdge[];
+  selected: boolean;
+  dimmed: boolean;
+  highlighted: boolean;
+  onSelect: () => void;
+  onSelectEdge: (edgeId: string) => void;
+  onHoverChange: (hovered: boolean) => void;
+}
 
-function markerFor(state: EntityState): MarkerType {
-  return state === "denied" ? MarkerType.ArrowClosed : MarkerType.Arrow;
+function StageCard({
+  node,
+  incomingEdges,
+  selected,
+  dimmed,
+  highlighted,
+  onSelect,
+  onSelectEdge,
+  onHoverChange,
+}: StageCardProps) {
+  const KindIcon = NODE_KIND_ICON[node.kind];
+  const StateIcon = NODE_STATE_ICON[node.state];
+  const primaryEdge = incomingEdges[0] ?? null;
+
+  return (
+    <motion.div
+      layout="position"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: dimmed ? 0.32 : 1, y: 0 }}
+      transition={{ duration: 0.38, ease: EASE_PREMIUM }}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+      className="min-w-0"
+    >
+      <div
+        role="button"
+        tabIndex={0}
+        data-testid={`graph-node-${node.id}`}
+        data-state={node.state}
+        onClick={onSelect}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onSelect();
+          }
+        }}
+        className={cn(
+          "flex h-full min-h-[126px] cursor-pointer flex-col justify-between rounded-lg border bg-card p-3.5 text-left transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          NODE_STATE_CLASS[node.state],
+          selected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+          !selected && highlighted && "border-primary/70",
+        )}
+      >
+        {/* Top row: kind & state */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <KindIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{NODE_KIND_LABEL[node.kind]}</span>
+          </span>
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-medium uppercase tracking-wider",
+              NODE_STATE_TEXT[node.state],
+            )}
+          >
+            <StateIcon className="size-3.5" aria-hidden="true" />
+            {stateLabel(node.state)}
+          </span>
+        </div>
+
+        {/* Middle: label, resource path & reason */}
+        <div className="my-2.5 min-w-0 space-y-1">
+          <p className="truncate text-sm font-semibold text-foreground" title={node.label}>
+            {node.label}
+          </p>
+          <p className="truncate font-mono text-[11px] text-muted-foreground" title={node.sublabel}>
+            {node.sublabel}
+          </p>
+          {node.reasonCode ? (
+            <p
+              data-testid={`graph-node-reason-${node.id}`}
+              className={cn("truncate font-mono text-[11px] font-medium", NODE_STATE_TEXT[node.state])}
+              title={node.reasonCode}
+            >
+              reason: {node.reasonCode}
+            </p>
+          ) : null}
+        </div>
+
+        {/* Bottom: incoming source link + stats */}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border/60 pt-2 font-mono text-[10px] tabular-nums text-muted-foreground">
+          {primaryEdge ? (
+            <button
+              type="button"
+              data-testid={`graph-edge-${primaryEdge.id}`}
+              data-state={primaryEdge.state}
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelectEdge(primaryEdge.id);
+              }}
+              className="inline-flex max-w-full items-center gap-1 truncate rounded px-1 py-0.5 text-left transition-colors hover:bg-muted hover:text-foreground"
+              title={`Inspect connection from ${primaryEdge.source} to ${primaryEdge.target}`}
+            >
+              <ArrowRight className="size-2.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                from {primaryEdge.source}
+                {incomingEdges.length > 1 ? ` +${incomingEdges.length - 1}` : ""}
+              </span>
+            </button>
+          ) : (
+            <span>root</span>
+          )}
+          <span className="shrink-0">
+            {node.decisionCount > 0 ? `${node.allowCount}✓ ${node.denyCount}✕` : "no decisions"}
+            {node.tokenBytes !== null ? ` · ${formatBytes(node.tokenBytes)}` : ""}
+          </span>
+        </div>
+      </div>
+    </motion.div>
+  );
 }
 
 export interface DelegationGraphProps {
@@ -251,112 +312,122 @@ export function DelegationGraph({
   emptyHint = "Events will appear here as playback reveals them.",
 }: DelegationGraphProps) {
   const [listView, setListView] = useState(false);
-  const flowInstance = useRef<{ fitView: (options?: { padding?: number; duration?: number }) => void } | null>(
-    null,
-  );
+  const [stateFilter, setStateFilter] = useState<StateFilter>("all");
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+
   const nodes = useMemo(() => sortedGraphNodes(graph), [graph]);
   const edges = useMemo(() => sortedGraphEdges(graph), [graph]);
-  const topologyKey = useMemo(() => graphTopologyKey(graph), [graph]);
 
-  const laidOut = useMemo(() => {
-    return layoutGraph(
-      nodes.map((node) => ({ id: node.id })),
-      edges.map((edge) => ({ source: edge.source, target: edge.target })),
-    );
-  }, [nodes, edges]);
-
-  const flowNodes = useMemo<LiveNodeType[]>(
-    () =>
-      nodes.map((node) => {
-        const position = laidOut[node.id] ?? { x: 0, y: 0 };
-        return {
-          id: node.id,
-          type: "liveNode",
-          position: { x: position.x, y: position.y },
-          data: { node },
-          selected: node.id === selectedNodeId,
-          draggable: false,
-          connectable: false,
-        };
-      }),
-    [nodes, laidOut, selectedNodeId],
-  );
-
-  const flowEdges = useMemo<LiveEdgeType[]>(
-    () =>
-      edges.map((edge) => ({
-        id: edge.id,
-        type: "liveEdge",
-        source: edge.source,
-        target: edge.target,
-        selected: edge.id === selectedEdgeId,
-        data: { edge, onSelectEdge: (id: string) => onSelectEdge(id) },
-        markerEnd: {
-          type: markerFor(edge.state),
-          color: EDGE_STATE_COLOR[edge.state],
-        },
-      })),
-    [edges, selectedEdgeId, onSelectEdge],
-  );
-
-  useEffect(() => {
-    if (nodes.length === 0) {
-      return;
+  const incomingByTarget = useMemo(() => {
+    const map = new Map<string, LiveEdge[]>();
+    for (const edge of edges) {
+      const list = map.get(edge.target);
+      if (list) list.push(edge);
+      else map.set(edge.target, [edge]);
     }
-    const handle = window.setTimeout(() => {
-      flowInstance.current?.fitView({ padding: 0.18, duration: 180 });
-    }, 60);
-    return () => window.clearTimeout(handle);
-  }, [topologyKey, nodes.length, listView]);
+    return map;
+  }, [edges]);
 
-  const handleInit = (instance: { fitView: (options?: { padding?: number }) => void }) => {
-    flowInstance.current = instance;
-  };
+  const counts = useMemo(() => {
+    let denied = 0;
+    let allowed = 0;
+    let revoked = 0;
+    for (const node of nodes) {
+      if (node.state === "denied") denied += 1;
+      else if (node.state === "allowed") allowed += 1;
+      else if (node.state === "revoked") revoked += 1;
+    }
+    return { denied, allowed, revoked };
+  }, [nodes]);
+
+  const filteredNodes = useMemo(() => {
+    if (stateFilter === "all") return nodes;
+    return nodes.filter((node) => node.state === stateFilter);
+  }, [nodes, stateFilter]);
+
+  const stages = useMemo(() => groupIntoStages(filteredNodes), [filteredNodes]);
+
+  const focusNodeId = hoveredNodeId ?? selectedNodeId;
+  const lineage = useMemo(() => buildLineageSet(focusNodeId, edges), [focusNodeId, edges]);
 
   return (
     <section
       aria-label={title ?? "Delegation graph"}
       data-testid="delegation-graph"
-      className="relative min-h-[420px] overflow-hidden rounded-lg border border-border/80 bg-card"
+      className="flex flex-col overflow-hidden rounded-lg border border-border bg-card"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-3 py-2">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Network className="size-3.5 text-vdap" aria-hidden="true" />
-          <span className="font-medium text-foreground">{title ?? "Delegation graph"}</span>
-          <span className="hidden font-mono text-[10px] tabular-nums sm:inline">
-            {nodes.length} nodes · {edges.length} edges
+      {/* Header & filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5 font-medium text-foreground">
+            <Network className="size-4 text-primary" aria-hidden="true" />
+            {title ?? "Delegation flow"}
+          </span>
+          <span className="font-mono text-[11px] tabular-nums">
+            {nodes.length} nodes · {edges.length} links
           </span>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-pressed={listView}
-          onClick={() => setListView((value) => !value)}
-          className="h-7 gap-1.5 px-2 text-[11px]"
-        >
-          <ListTree className="size-3.5" aria-hidden="true" />
-          {listView ? "Graph view" : "Accessible list view"}
-        </Button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!listView && nodes.length > 0 ? (
+            <div className="flex items-center rounded-md border border-border bg-background p-0.5 text-[11px]">
+              {(
+                [
+                  { id: "all", label: `All (${nodes.length})` },
+                  { id: "denied", label: `Denied (${counts.denied})` },
+                  { id: "allowed", label: `Allowed (${counts.allowed})` },
+                  ...(counts.revoked > 0
+                    ? [{ id: "revoked" as const, label: `Revoked (${counts.revoked})` }]
+                    : []),
+                ] as Array<{ id: StateFilter; label: string }>
+              ).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setStateFilter(option.id)}
+                  aria-pressed={stateFilter === option.id}
+                  className={cn(
+                    "rounded px-2 py-0.5 font-mono transition-colors",
+                    stateFilter === option.id
+                      ? "bg-muted font-medium text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={listView}
+            onClick={() => setListView((value) => !value)}
+            className="h-7 gap-1.5 px-2 text-[11px]"
+          >
+            <ListTree className="size-3.5" aria-hidden="true" />
+            {listView ? "Flow view" : "Accessible list view"}
+          </Button>
+        </div>
       </div>
 
+      {/* Body */}
       {nodes.length === 0 ? (
         <div
           data-testid="graph-empty"
-          className="flex min-h-[380px] items-center justify-center px-6 text-center text-xs leading-relaxed text-muted-foreground"
+          className="flex min-h-[340px] items-center justify-center px-6 text-center text-sm text-muted-foreground"
         >
           {emptyHint}
         </div>
       ) : listView ? (
-        <div
-          data-testid="graph-list-view"
-          className="max-h-[520px] space-y-4 overflow-auto p-3"
-        >
+        <div data-testid="graph-list-view" className="max-h-[600px] space-y-5 overflow-auto p-4">
           <div>
-            <h4 className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            <h4 className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
               Nodes
             </h4>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {nodes.map((node) => {
                 const Icon = NODE_STATE_ICON[node.state];
                 return (
@@ -365,7 +436,7 @@ export function DelegationGraph({
                       type="button"
                       onClick={() => onSelectNode(node.id)}
                       className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-md border px-2.5 py-1.5 text-left text-xs",
+                        "flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-xs",
                         NODE_STATE_CLASS[node.state],
                         node.id === selectedNodeId && "ring-2 ring-ring",
                       )}
@@ -395,10 +466,10 @@ export function DelegationGraph({
             </ul>
           </div>
           <div>
-            <h4 className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            <h4 className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
               Delegations and invocations
             </h4>
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {edges.map((edge) => {
                 const Icon = NODE_STATE_ICON[edge.state];
                 return (
@@ -407,7 +478,7 @@ export function DelegationGraph({
                       type="button"
                       onClick={() => onSelectEdge(edge.id)}
                       className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-md border px-2.5 py-1.5 text-left text-xs",
+                        "flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-xs",
                         NODE_STATE_CLASS[edge.state],
                         edge.id === selectedEdgeId && "ring-2 ring-ring",
                       )}
@@ -437,47 +508,89 @@ export function DelegationGraph({
             </ul>
           </div>
         </div>
+      ) : stages.length === 0 ? (
+        <div className="flex min-h-[240px] items-center justify-center px-6 text-sm text-muted-foreground">
+          No nodes match the selected filter.
+        </div>
       ) : (
-        <div className="h-[520px] w-full" role="application" aria-label="Interactive delegation graph">
-          <ReactFlow<LiveNodeType, LiveEdgeType>
-            nodes={flowNodes}
-            edges={flowEdges}
-            nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
-            onInit={handleInit}
-            onNodeClick={(_, node) => onSelectNode(node.id)}
-            onEdgeClick={(_, edge) => onSelectEdge(edge.id)}
-            onPaneClick={() => {
-              onSelectNode(null);
-            }}
-            nodesDraggable={false}
-            nodesConnectable={false}
-            elementsSelectable
-            fitView
-            fitViewOptions={{ padding: 0.18 }}
-            minZoom={0.2}
-            maxZoom={1.6}
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background gap={24} size={1} color="var(--border)" />
-            <Controls showInteractive={false} className="!border-border !bg-card !shadow-sm" />
-          </ReactFlow>
+        <div className="space-y-0 p-4 sm:p-5">
+          {stages.map((stage, stageIndex) => (
+            <div key={stage.key}>
+              {stageIndex > 0 ? (
+                <div
+                  aria-hidden="true"
+                  className="flex items-center gap-3 py-3 text-muted-foreground/60"
+                >
+                  <div className="h-px flex-1 bg-border" />
+                  <ArrowDown className="size-3.5 shrink-0" />
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+              ) : null}
+
+              <div className="grid gap-4 lg:grid-cols-[140px_minmax(0,1fr)]">
+                {/* Left stage label column */}
+                <div className="flex flex-row items-baseline justify-between lg:flex-col lg:justify-start lg:pt-2">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                    {stage.label}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">{stage.hint}</span>
+                </div>
+
+                {/* Stage cards grid: zero overlap guaranteed by CSS Grid */}
+                <div
+                  className={cn(
+                    "grid gap-3",
+                    stage.nodes.length === 1
+                      ? "grid-cols-1 max-w-md"
+                      : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
+                  )}
+                >
+                  {stage.nodes.map((node) => {
+                    const incoming = incomingByTarget.get(node.id) ?? [];
+                    const isSelected = node.id === selectedNodeId;
+                    const inLineage = lineage ? lineage.has(node.id) : false;
+                    const dimmed = lineage !== null && !inLineage;
+                    const highlighted = lineage !== null && inLineage;
+
+                    return (
+                      <StageCard
+                        key={node.id}
+                        node={node}
+                        incomingEdges={incoming}
+                        selected={isSelected}
+                        dimmed={dimmed}
+                        highlighted={highlighted}
+                        onSelect={() => onSelectNode(node.id)}
+                        onSelectEdge={onSelectEdge}
+                        onHoverChange={(hovered) =>
+                          setHoveredNodeId(hovered ? node.id : null)
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 items-center gap-3 rounded-full border border-border/70 bg-card/90 px-3 py-1 font-mono text-[9px] text-muted-foreground backdrop-blur-sm lg:flex"
-      >
-        {(["valid", "allowed", "denied", "revoked", "attacker"] as EntityState[]).map((state) => {
-          const Icon = NODE_STATE_ICON[state];
-          return (
-            <span key={state} className="inline-flex items-center gap-1">
-              <Icon className={cn("size-2.5", NODE_STATE_TEXT[state])} />
-              {stateLabel(state)}
-            </span>
-          );
-        })}
+      {/* Quiet bottom legend */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/20 px-4 py-2 text-[11px] text-muted-foreground">
+        <span className="hidden sm:inline">
+          Hover any card to trace its parent and child chain. Click to inspect details.
+        </span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px]">
+          {(["valid", "allowed", "denied", "revoked", "attacker"] as EntityState[]).map((state) => {
+            const Icon = NODE_STATE_ICON[state];
+            return (
+              <span key={state} className="inline-flex items-center gap-1">
+                <Icon className={cn("size-3", NODE_STATE_TEXT[state])} aria-hidden="true" />
+                {stateLabel(state)}
+              </span>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
