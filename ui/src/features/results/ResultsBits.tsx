@@ -11,7 +11,7 @@ export function NaCell({ className, title }: { className?: string; title?: strin
   return (
     <span
       data-na="true"
-      title={title ?? "Not available (N/A) — never counted as a pass"}
+      title={title ?? "Not available (N/A), never counted as a pass"}
       className={cn(
         "inline-flex items-center justify-center rounded-sm border border-dashed border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground",
         className,
