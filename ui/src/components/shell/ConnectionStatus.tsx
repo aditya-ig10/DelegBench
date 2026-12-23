@@ -18,9 +18,9 @@ export function ConnectionStatus() {
     state === "connected" ? "Connected" : state === "disconnected" ? "Disconnected" : "Checking";
   const description =
     state === "connected"
-      ? `API connected${healthQuery.data ? ` · v${healthQuery.data.version}` : ""} — simulated`
+      ? `API connected${healthQuery.data ? ` · v${healthQuery.data.version}` : ""} (simulated)`
       : state === "disconnected"
-        ? "API offline — start it with make dev. Click to retry."
+        ? "API offline. Start it with make dev and click to retry."
         : "Checking API connection";
 
   const Icon = state === "connected" ? Wifi : state === "disconnected" ? WifiOff : Loader2;
@@ -61,7 +61,7 @@ export function ConnectionStatus() {
         <button
           type="button"
           onClick={() => void healthQuery.refetch()}
-          aria-label={`${ariaLabel} — retry connection`}
+          aria-label={`${ariaLabel}, retry connection`}
           title={description}
           data-testid="connection-status"
           data-state={state}
