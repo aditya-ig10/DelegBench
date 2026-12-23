@@ -9,12 +9,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { usePlaybackStore } from "@/stores/playback-store";
+import { useUiStore } from "@/stores/ui-store";
 
 export function RunSelector() {
   const runId = usePlaybackStore((state) => state.runId);
   const setRunId = usePlaybackStore((state) => state.setRunId);
+  const hiddenRunIds = useUiStore((state) => state.hiddenRunIds);
   const runsQuery = useRunsQuery({ limit: 50 }, { retry: false });
-  const runs = runsQuery.data?.runs ?? [];
+  const runs = (runsQuery.data?.runs ?? []).filter((run) => !hiddenRunIds.includes(run.run_id));
 
   const placeholder = runsQuery.isPending
     ? "Loading runs…"
@@ -30,20 +32,16 @@ export function RunSelector() {
 
   return (
     <div className="min-w-0" data-testid="run-selector">
-      <Select
-        value={value}
-        onValueChange={(next) => setRunId(next)}
-        disabled={disabled}
-      >
+      <Select value={value} onValueChange={(next) => setRunId(next)} disabled={disabled}>
         <SelectTrigger
           size="sm"
           aria-label="Select benchmark run"
           title={
             runsQuery.isError
-              ? "Run index unavailable — API offline"
-              : "Selected run is shared by every DelegBench surface"
+              ? "Run index unavailable: API offline"
+              : "Selected run is shared across all pages"
           }
-          className="h-8 w-28 bg-background/60 px-2 text-xs sm:px-2.5 md:w-36 lg:w-52"
+          className="h-8 w-28 bg-card px-2.5 text-xs sm:w-44 lg:w-52"
         >
           <History
             className="hidden size-3.5 shrink-0 text-muted-foreground sm:block"
