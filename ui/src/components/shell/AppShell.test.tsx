@@ -121,6 +121,31 @@ describe("AppShell", () => {
     expect(screen.getByTestId("empty-state")).toBeInTheDocument();
   });
 
+  it("starts the interactive guide from the command palette and supports Next, Prev and Skip tour", async () => {
+    const user = userEvent.setup();
+    renderApp({ route: "/" });
+
+    await user.click(screen.getByTestId("open-command-palette"));
+    const dialog = await screen.findByRole("dialog", { name: "Command palette" });
+    await user.click(within(dialog).getByTestId("command-guide"));
+
+    const guide = await screen.findByTestId("guide-overlay");
+    expect(within(guide).getByText(/Step 1 of/)).toBeInTheDocument();
+    expect(within(guide).getByTestId("guide-prev")).toBeDisabled();
+
+    await user.click(within(guide).getByTestId("guide-next"));
+    expect(await within(guide).findByText(/Step 2 of/)).toBeInTheDocument();
+    expect(within(guide).getByTestId("guide-prev")).toBeEnabled();
+
+    await user.click(within(guide).getByTestId("guide-prev"));
+    expect(await within(guide).findByText(/Step 1 of/)).toBeInTheDocument();
+
+    await user.click(within(guide).getByTestId("guide-skip"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("guide-overlay")).not.toBeInTheDocument();
+    });
+  });
+
   it("retries the API health check when disconnected status is clicked", async () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     vi.stubGlobal("fetch", fetchMock);
