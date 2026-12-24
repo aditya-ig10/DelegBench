@@ -19,7 +19,7 @@ export function LoadingState({ label = "Loading…", rows = 3, className }: Load
       data-testid="loading-state"
       className={cn("flex w-full flex-col gap-3", className)}
     >
-      <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
         <span>{label}</span>
       </div>
@@ -28,7 +28,7 @@ export function LoadingState({ label = "Loading…", rows = 3, className }: Load
           <Skeleton
             key={index}
             className={cn(
-              "h-4 rounded-sm",
+              "h-4 rounded-md",
               index === 0 ? "w-2/5" : index % 2 === 0 ? "w-3/4" : "w-full",
             )}
           />
