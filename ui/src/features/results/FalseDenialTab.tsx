@@ -155,7 +155,7 @@ export function FalseDenialTab({
           ci: formatCi(estimate),
           successes: isNa ? null : estimate.successes,
           trials: isNa ? null : estimate.trials,
-          naReason: "N/A — no benign trials recorded; never treated as 0%",
+          naReason: "N/A: no benign trials recorded; never treated as 0%",
         };
       }),
     [summary],
