@@ -81,7 +81,7 @@ function RateCell({
   naTitle?: string;
 }) {
   if (!estimate || isNaRate(estimate)) {
-    return <NaCell title={naTitle ?? "N/A — not counted as a pass"} />;
+    return <NaCell title={naTitle ?? "N/A: not counted as a pass"} />;
   }
   const ci = formatCi(estimate);
   const rate = rateNumber(estimate);
@@ -212,14 +212,14 @@ export function OverviewTab({
                   <RateCell
                     estimate={row.detectionInScope}
                     kind="detection"
-                    naTitle="In-scope detection is N/A in this bundle — not treated as a pass"
+                    naTitle="In-scope detection is N/A in this bundle, not treated as a pass"
                   />
                 </TableCell>
                 <TableCell className="py-2.5 align-top">
                   <RateCell
                     estimate={row.falseDenial}
                     kind="false_denial"
-                    naTitle="False denial is N/A — not treated as zero"
+                    naTitle="False denial is N/A, not treated as zero"
                   />
                 </TableCell>
                 <TableCell className="py-2.5 align-top">
