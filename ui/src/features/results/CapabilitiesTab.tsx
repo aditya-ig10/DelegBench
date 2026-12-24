@@ -436,7 +436,7 @@ function ParetoSection({
       {model.missing.length > 0 ? (
         <div className="mt-3 rounded-md border border-dashed border-border px-3 py-2">
           <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-            Excluded systems ({formatCount(model.missing.length)}) — not plotted
+            Excluded systems ({formatCount(model.missing.length)}), not plotted
           </p>
           <ul className="mt-1 space-y-0.5">
             {model.missing.map((item) => (
