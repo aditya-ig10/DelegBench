@@ -102,49 +102,34 @@ export function LiveSimulationPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-            live playback · N15
-          </p>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            Live simulation
-          </h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            The delegation graph, playback transport, event log and entity inspector are built
-            from recorded harness events streamed over SSE. No events or states are invented in the
-            browser.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void Promise.all([protocolsQuery.refetch(), suitesQuery.refetch(), attacksQuery.refetch()]);
-            }}
-            disabled={catalogLoading}
-            aria-label="Refresh simulation catalog"
-          >
-            <RefreshCw
-              className={cn("size-3.5", catalogLoading && "animate-spin")}
-              aria-hidden="true"
-            />
-            Catalog
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => setDrawerOpen(true)}
-            disabled={catalog === null}
-            data-testid="open-run-config"
-            className="gap-1.5"
-          >
-            <ShieldPlus className="size-3.5" aria-hidden="true" />
-            New run
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void Promise.all([protocolsQuery.refetch(), suitesQuery.refetch(), attacksQuery.refetch()]);
+          }}
+          disabled={catalogLoading}
+          aria-label="Refresh simulation catalog"
+        >
+          <RefreshCw
+            className={cn("size-3.5", catalogLoading && "animate-spin")}
+            aria-hidden="true"
+          />
+          Catalog
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => setDrawerOpen(true)}
+          disabled={catalog === null}
+          data-testid="open-run-config"
+          className="gap-1.5"
+        >
+          <ShieldPlus className="size-3.5" aria-hidden="true" />
+          New run
+        </Button>
       </div>
 
       {catalogError && !catalog ? (
