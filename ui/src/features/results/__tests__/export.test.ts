@@ -173,7 +173,7 @@ describe("LaTeX export", () => {
 
   it("emits provenance comments, reimplementation footnote and percentage values", () => {
     const latex = buildLatexTable(summary, [1, 2]);
-    expect(latex).toContain("% DelegBench results table — run run-2026-001");
+    expect(latex).toContain("% DelegBench results table: run run-2026-001");
     expect(latex).toContain("% seeds: 1, 2 (all run seeds: 1, 2)");
     expect(latex).toContain("% n_decisions: 15");
     expect(latex).toContain("% simulated: true");
