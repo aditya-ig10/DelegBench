@@ -250,12 +250,12 @@ export function buildLatexTable(
   const hasReimplementation = rows.some((row) => row.reimplementation);
   const provenance = summary.provenance;
   const lines: string[] = [
-    `% DelegBench results table — run ${provenance.run_id}`,
+    `% DelegBench results table: run ${provenance.run_id}`,
     `% seeds: ${scope.selectedSeeds.join(", ") || "none"} (all run seeds: ${provenance.seeds.join(", ")})`,
     `% n_decisions: ${provenance.n_decisions}`,
     `% generated_at: ${provenance.generated_at}`,
     `% simulated: ${String(provenance.simulated)}`,
-    `% seed_scope: ${describeSeedScopeValue(scope)}${scope.isSubset ? ` — ${scope.note}` : ""}`,
+    `% seed_scope: ${describeSeedScopeValue(scope)}${scope.isSubset ? ` (${scope.note})` : ""}`,
     "\\begin{tabular}{lcccc}",
     "\\toprule",
     "System & Detection (all) & Detection (in-scope) & False denial & Audit ratio \\\\",
