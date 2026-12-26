@@ -3,11 +3,10 @@ import { LiveSimulationPanel } from "@/features/live/LiveSimulationPanel";
 
 export function LiveSimulationPage() {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
-        kicker="live playback · N15"
         title="Live Simulation"
-        description="Animated delegation graph, playback transport, event log and entity inspector built from recorded harness events streamed over SSE. Nothing on this page is simulated in the browser."
+        description="Replay delegation graphs and events streamed from recorded harness runs."
       />
       <LiveSimulationPanel />
     </div>
