@@ -1,18 +1,27 @@
 import {
-  ChartColumn as ChartIcon,
+  AlertTriangle,
+  BarChart3,
   ChevronDown,
   Copy,
+  Crosshair,
   Download,
   Filter,
+  HardDrive,
   Image as ImageIcon,
+  LayoutGrid,
   RotateCw,
+  ShieldCheck,
+  TableProperties,
+  Timer,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
-import { useRunQuery, useRunSummaryQuery } from "@/api/hooks";
 import type { RunStatus } from "@/api/client";
+import { useRunQuery, useRunSummaryQuery } from "@/api/hooks";
+import { motion } from "framer-motion";
+import { EASE_PREMIUM, Reveal } from "@/components/motion";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -34,21 +43,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdaptiveTab } from "@/features/results/AdaptiveTab";
 import { CapabilitiesTab } from "@/features/results/CapabilitiesTab";
 import { DetectionTab } from "@/features/results/DetectionTab";
-import { FalseDenialTab } from "@/features/results/FalseDenialTab";
-import { LatencyTab } from "@/features/results/LatencyTab";
-import { OverviewTab } from "@/features/results/OverviewTab";
-import { TokenTab } from "@/features/results/TokenTab";
 import {
+  buildLatexTable,
   buildResultsCsv,
   buildResultsJson,
-  buildLatexTable,
   collectChartTargets,
   copyTextToClipboard,
   downloadText,
   exportElementAsPng,
   type ChartExportTarget,
 } from "@/features/results/export";
+import { FalseDenialTab } from "@/features/results/FalseDenialTab";
+import { LatencyTab } from "@/features/results/LatencyTab";
 import { formatCount, type ResultsViewMeta } from "@/features/results/model";
+import { OverviewTab } from "@/features/results/OverviewTab";
+import { TokenTab } from "@/features/results/TokenTab";
 import {
   normalizeSeedSelection,
   toggleSeed,
@@ -56,22 +65,22 @@ import {
 } from "@/features/results/useResultsData";
 import { usePlaybackStore } from "@/stores/playback-store";
 
-const RUN_STATUS_CLASS: Record<RunStatus, string> = {
-  queued: "border-border text-muted-foreground",
-  running: "border-vdap/50 bg-vdap/10 text-foreground",
-  completed: "border-allow/50 bg-allow/10 text-foreground",
-  failed: "border-deny/50 bg-deny/10 text-foreground",
-  cancelled: "border-border text-muted-foreground",
+const STATUS_DOT: Record<RunStatus, string> = {
+  queued: "bg-muted-foreground",
+  running: "bg-primary",
+  completed: "bg-allow",
+  failed: "bg-deny",
+  cancelled: "bg-muted-foreground",
 };
 
 const TABS = [
-  { value: "overview", label: "Overview" },
-  { value: "detection", label: "Detection" },
-  { value: "false-denial", label: "False denial" },
-  { value: "latency", label: "Latency" },
-  { value: "token-size", label: "Token size" },
-  { value: "adaptive", label: "Adaptive" },
-  { value: "capabilities", label: "Capabilities" },
+  { value: "overview", label: "Overview", icon: LayoutGrid },
+  { value: "detection", label: "Detection", icon: ShieldCheck },
+  { value: "false-denial", label: "False denial", icon: AlertTriangle },
+  { value: "latency", label: "Latency", icon: Timer },
+  { value: "token-size", label: "Token size", icon: HardDrive },
+  { value: "adaptive", label: "Adaptive", icon: Crosshair },
+  { value: "capabilities", label: "Capabilities", icon: TableProperties },
 ] as const;
 
 type ResultTabValue = (typeof TABS)[number]["value"];
@@ -105,12 +114,10 @@ function formatTimestamp(value: string | null | undefined): string {
   return date.toISOString().replace("T", " ").replace(/\.\d+Z$/, "Z");
 }
 
-function MetaChip({ label, value }: { label: string; value: string }) {
+function MetaItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-md border border-border/70 bg-muted/20 px-2.5 py-1.5">
-      <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-        {label}
-      </dt>
+    <div className="min-w-0">
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
       <dd className="truncate font-mono text-xs tabular-nums text-foreground" title={value}>
         {value}
       </dd>
@@ -120,7 +127,6 @@ function MetaChip({ label, value }: { label: string; value: string }) {
 
 export function ResultsExplorer() {
   const runId = usePlaybackStore((state) => state.runId);
-  // Remount on run change so tab, seed filter and PNG target state reset without effects.
   return <ResultsExplorerForRun key={runId ?? "no-run"} runId={runId} />;
 }
 
@@ -168,11 +174,7 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
       buildResultsCsv(activeSummary, selectedSeeds, exportOptions),
       "text/csv;charset=utf-8",
     );
-    toast.success("CSV exported", {
-      description: `${baseName}-results.csv · ${
-        isSubset ? "metrics derived from selected seed decisions" : "metrics from API summary"
-      }`,
-    });
+    toast.success("CSV exported", { description: `${baseName}-results.csv` });
   };
 
   const handleExportJson = () => {
@@ -184,9 +186,7 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
       buildResultsJson(activeSummary, selectedSeeds, exportOptions),
       "application/json;charset=utf-8",
     );
-    toast.success("JSON exported", {
-      description: `${baseName}-results.json · seed_scope recorded in payload`,
-    });
+    toast.success("JSON exported", { description: `${baseName}-results.json` });
   };
 
   const handleCopyLatex = async () => {
@@ -194,16 +194,11 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
       return;
     }
     try {
-      await copyTextToClipboard(
-        buildLatexTable(activeSummary, selectedSeeds, exportOptions),
-      );
-      toast.success("LaTeX table copied", {
-        description: "Provenance comments are included at the top of the table source.",
-      });
+      await copyTextToClipboard(buildLatexTable(activeSummary, selectedSeeds, exportOptions));
+      toast.success("LaTeX table copied");
     } catch (error) {
       toast.error("Could not copy LaTeX table", {
-        description:
-          error instanceof Error ? error.message : "Clipboard API is unavailable.",
+        description: error instanceof Error ? error.message : "Clipboard unavailable.",
       });
     }
   };
@@ -218,49 +213,38 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
     const filename = `${baseName}-${safeSegment(target.title)}`;
     try {
       const result = await exportElementAsPng(target.element, filename);
-      if (result === "png") {
-        toast.success(`${filename}.png exported`, {
-          description: "Rendered client-side from the chart SVG.",
-        });
-      } else {
-        toast.message(`${filename}.svg exported`, {
-          description:
-            "PNG rasterization was unavailable in this browser; saved SVG instead.",
-        });
-      }
+      toast.success(`${filename}.${result} exported`);
     } catch (error) {
       toast.error("Could not export chart", {
-        description: error instanceof Error ? error.message : "No chart SVG was found.",
+        description: error instanceof Error ? error.message : "No chart SVG found.",
       });
     }
   };
 
   const header = (
     <PageHeader
-      kicker="benchmark analysis"
       title="Benchmark results"
-      description="Leaderboard, detection heatmap, false-denial intervals, latency and token-size curves, adaptive budget curves, capability matrix and Pareto scatter — read from a recorded results bundle. N/A is never treated as zero and no metric is simulated here."
+      description="Compare protocol detection, false denial, latency, token growth, and capabilities from a recorded run."
     />
   );
 
   if (!runId) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         {header}
         <EmptyState
-          icon={ChartIcon}
+          icon={BarChart3}
           title="No run selected"
-          description="Charts and tables appear only when a recorded results bundle is selected. Nothing on this surface is a placeholder metric."
+          description="Select a completed benchmark run from the header bar or browse all runs."
           hint={
             <>
-              Produce a bundle with{" "}
-              <code className="font-mono text-foreground">make bench-quick</code>, then pick its
-              run id in the header selector.
+              Run <code className="font-mono text-foreground">make bench-quick</code> to generate a
+              results bundle.
             </>
           }
           action={
             <Button asChild variant="outline" size="sm">
-              <Link to="/runs">Open Runs &amp; Reproducibility</Link>
+              <Link to="/runs">View runs</Link>
             </Button>
           }
         />
@@ -270,16 +254,16 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
 
   if (runQuery.isPending) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         {header}
-        <LoadingState label="Loading run metadata from the API…" rows={4} />
+        <LoadingState label="Loading run metadata…" rows={4} />
       </div>
     );
   }
 
   if (runQuery.isError || !run) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         {header}
         <ErrorState
           title="Could not load the selected run"
@@ -294,18 +278,15 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
 
   if (run.status === "failed") {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         {header}
         <ErrorState
           title="This run failed"
-          message={
-            run.error ||
-            "The harness reported a failure for this run. No results bundle is available."
-          }
+          message={run.error || "The harness reported a failure for this run."}
           onRetry={() => {
             void runQuery.refetch();
           }}
-          retryLabel="Refresh run status"
+          retryLabel="Refresh status"
         />
       </div>
     );
@@ -314,20 +295,17 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
   if (!runCompleted) {
     const percent = Math.max(0, Math.min(100, Math.round((run.progress ?? 0) * 100)));
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         {header}
         <Alert data-testid="run-not-complete">
           <RotateCw
             className={`size-4 ${run.status === "running" ? "motion-safe:animate-spin" : ""}`}
             aria-hidden="true"
           />
-          <AlertTitle>
-            Run is {run.status} — results are not available yet
-          </AlertTitle>
+          <AlertTitle>Run is {run.status}, results not ready</AlertTitle>
           <AlertDescription>
             <p className="text-sm">
-              Summary metrics are written when the harness finishes. Current progress:{" "}
-              <span className="font-mono tabular-nums">{percent}%</span>.
+              Progress: <span className="font-mono tabular-nums">{percent}%</span>
             </p>
             <Progress
               value={percent}
@@ -345,19 +323,16 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
 
   if (summaryQuery.isPending) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         {header}
-        <LoadingState
-          label="Loading results summary from the API…"
-          rows={6}
-        />
+        <LoadingState label="Loading results summary…" rows={6} />
       </div>
     );
   }
 
   if (summaryQuery.isError || !summary) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         {header}
         <ErrorState
           title="No results summary for this run"
@@ -365,7 +340,7 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
           message={
             summaryQuery.error
               ? undefined
-              : "The run is marked completed but no summary bundle was returned by the API."
+              : "The run completed, but no summary bundle was returned by the API."
           }
           onRetry={() => {
             void summaryQuery.refetch();
@@ -377,30 +352,29 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
   }
 
   const demoSeed = Boolean(summary.provenance.demo_seed);
-  const seedLabel =
-    isSubset
-      ? `Seeds: ${selectedSeeds.length}/${allSeeds.length}`
-      : `Seeds: all (${allSeeds.length})`;
+  const seedLabel = isSubset
+    ? `Seeds: ${selectedSeeds.length}/${allSeeds.length}`
+    : `Seeds: all (${allSeeds.length})`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
-        kicker="benchmark analysis"
         title="Benchmark results"
-        description="Leaderboard, detection heatmap, false-denial intervals, latency and token-size curves, adaptive budget curves, capability matrix and Pareto scatter — read from a recorded results bundle. N/A is never treated as zero and no metric is simulated here."
+        description="Metrics are loaded directly from the selected results bundle. N/A is never counted as zero."
         actions={
           <>
             <Badge
               variant="outline"
-              className={RUN_STATUS_CLASS[run.status]}
+              className="h-6 gap-1.5 rounded-sm border-border bg-transparent px-2 font-mono text-[11px]"
               data-testid="results-run-status"
             >
+              <span className={`size-1.5 rounded-full ${STATUS_DOT[run.status]}`} aria-hidden="true" />
               {run.status}
             </Badge>
             {demoSeed ? (
               <Badge
                 variant="outline"
-                className="border-warn/50 bg-warn/10 font-mono text-foreground"
+                className="h-6 rounded-sm border-warn/50 px-2 font-mono text-[10px] text-warn"
                 data-testid="demo-seed-badge"
               >
                 DEMO SEED
@@ -410,39 +384,33 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
         }
       />
 
-      <section
-        aria-label="Selected run"
-        className="rounded-lg border border-border/80 bg-card px-4 py-3 shadow-xs"
-        data-testid="results-meta"
-      >
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="col-span-2 min-w-0 rounded-md border border-border/70 bg-muted/20 px-2.5 py-1.5">
-            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-              Run id
-            </dt>
-            <dd
-              className="truncate font-mono text-xs text-foreground"
-              title={summary.run_id}
-            >
+      <Reveal delay={0.06}>
+        <section
+          aria-label="Selected run"
+          className="border-b border-border pb-4"
+          data-testid="results-meta"
+        >
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="col-span-2 min-w-0 sm:col-span-1 lg:col-span-2">
+            <dt className="text-[11px] text-muted-foreground">Run</dt>
+            <dd className="truncate font-mono text-xs font-medium text-foreground" title={summary.run_id}>
               {summary.run_id}
             </dd>
           </div>
-          <MetaChip label="Generated" value={formatTimestamp(summary.generated_at)} />
-          <MetaChip label="Decisions" value={formatCount(summary.provenance.n_decisions)} />
-          <MetaChip label="Systems" value={formatCount(summary.systems.length)} />
-          <MetaChip label="Seeds" value={isSubset ? `${selectedSeeds.length}/${allSeeds.length}` : formatCount(allSeeds.length)} />
-          <MetaChip label="Attacks" value={formatCount((summary.attacks ?? []).length)} />
-          <MetaChip label="Depth" value={formatCount(summary.config.depth)} />
-          <MetaChip
-            label="Workload"
-            value={summary.config.workload_preset}
+          <MetaItem label="Generated" value={formatTimestamp(summary.generated_at)} />
+          <MetaItem label="Decisions" value={formatCount(summary.provenance.n_decisions)} />
+          <MetaItem label="Systems" value={formatCount(summary.systems.length)} />
+          <MetaItem
+            label="Seeds"
+            value={isSubset ? `${selectedSeeds.length}/${allSeeds.length}` : formatCount(allSeeds.length)}
           />
-          <MetaChip
-            label="Suites"
-            value={summary.config.suites.join(", ") || "—"}
-          />
+          <MetaItem label="Attacks" value={formatCount((summary.attacks ?? []).length)} />
+          <MetaItem label="Depth" value={formatCount(summary.config.depth)} />
+          <MetaItem label="Workload" value={summary.config.workload_preset} />
+          <MetaItem label="Suites" value={summary.config.suites.join(", ") || "—"} />
         </dl>
       </section>
+      </Reveal>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -452,7 +420,6 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                title="Filter results by seed"
                 data-testid="seed-filter-trigger"
                 disabled={allSeeds.length === 0}
               >
@@ -461,14 +428,10 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
                 <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64">
-              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            <DropdownMenuContent align="start" className="w-60">
+              <DropdownMenuLabel className="text-xs text-muted-foreground">
                 Filter seeds
               </DropdownMenuLabel>
-              <p className="px-2 pb-1 text-[10px] leading-relaxed text-muted-foreground">
-                Subsets recompute supported metrics from the decision log; unsupported metrics
-                stay N/A.
-              </p>
               {allSeeds.map((seed) => (
                 <DropdownMenuCheckboxItem
                   key={seed}
@@ -485,9 +448,7 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 disabled={!isSubset}
-                onSelect={() => {
-                  setSeedSelection(null);
-                }}
+                onSelect={() => setSeedSelection(null)}
                 className="text-xs"
               >
                 All seeds ({allSeeds.length})
@@ -502,12 +463,12 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
               onClick={() => setSeedSelection(null)}
               data-testid="clear-seed-filter"
             >
-              Clear seed filter
+              Clear filter
             </Button>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Export results">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Export results">
           <Button
             type="button"
             variant="outline"
@@ -539,7 +500,7 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
             data-testid="copy-latex"
           >
             <Copy className="size-3.5" aria-hidden="true" />
-            Copy LaTeX
+            LaTeX
           </Button>
           <DropdownMenu onOpenChange={handlePngOpenChange}>
             <DropdownMenuTrigger asChild>
@@ -555,8 +516,8 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
                 <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-72">
-              <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuLabel className="text-xs text-muted-foreground">
                 Charts in this tab
               </DropdownMenuLabel>
               {pngTargets.length === 0 ? (
@@ -584,21 +545,12 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
         <Alert data-testid="seed-subset-notice">
           <Filter className="size-4" aria-hidden="true" />
           <AlertTitle>
-            Seed-subset view · metrics derived from {formatCount(selectedSeeds.length)} of{" "}
-            {formatCount(allSeeds.length)} seeds
+            Filtered to {formatCount(selectedSeeds.length)} of {formatCount(allSeeds.length)} seeds
           </AlertTitle>
-          <AlertDescription>
-            <p className="text-xs leading-relaxed">
-              Detection (all and in-scope, including per-attack), false denial (total and by
-              workload case), latency percentiles (p50/p95/p99) and token-size statistics
-              (mean/p50/p99/per-hop delta) are recomputed in the browser from the paged decision
-              log for the selected seeds, using the harness definitions.{" "}
-              <span className="font-medium text-foreground">
-                Not recomputed for a subset: p99 latency bootstrap CIs, audit completeness,
-                revocation metrics and adaptive attack curves
-              </span>{" "}
-              — they are shown as N/A or empty, never copied from the all-seed summary.
-            </p>
+          <AlertDescription className="text-xs">
+            Detection, false denial, latency percentiles, and token sizes are recomputed from the
+            decision log. Bootstrap CIs, audit completeness, revocation, and adaptive curves remain
+            N/A for subsets.
             <Button
               type="button"
               variant="outline"
@@ -606,7 +558,7 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
               className="mt-2"
               onClick={() => setSeedSelection(null)}
             >
-              Clear seed filter
+              Clear filter
             </Button>
           </AlertDescription>
         </Alert>
@@ -614,64 +566,108 @@ function ResultsExplorerForRun({ runId }: { runId: string | null }) {
 
       {data.status === "loading" ? (
         <LoadingState
-          label={
-            isSubset
-              ? "Fetching decision records and deriving seed-subset metrics…"
-              : "Preparing results view…"
-          }
+          label={isSubset ? "Recomputing metrics for selected seeds…" : "Preparing results…"}
           rows={6}
         />
       ) : data.status === "error" ? (
         <ErrorState
-          title="Could not derive seed-subset metrics"
+          title="Could not compute seed-subset metrics"
           error={data.error}
-          message={
-            data.error
-              ? `${data.error.message} The all-seed view is still available — clear the seed filter or retry.`
-              : "The decision log could not be loaded. Clear the seed filter or retry."
-          }
           onRetry={data.refetch}
-          retryLabel="Retry decision fetch"
+          retryLabel="Retry"
         />
       ) : activeSummary ? (
         <div ref={tabContentRef}>
           <Tabs
             value={tab}
             onValueChange={(value) => setTab(value as ResultTabValue)}
-            className="gap-4"
+            className="gap-5"
           >
-            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
-              {TABS.map((item) => (
-                <TabsTrigger
-                  key={item.value}
-                  value={item.value}
-                  className="h-7 flex-none px-2.5 text-xs"
-                  data-testid={`results-tab-${item.value}`}
-                >
-                  {item.label}
-                </TabsTrigger>
-              ))}
+            <TabsList variant="line" className="overflow-x-auto">
+              {TABS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <TabsTrigger
+                    key={item.value}
+                    value={item.value}
+                    className="flex-none text-[13px]"
+                    data-testid={`results-tab-${item.value}`}
+                  >
+                    <Icon className="size-3.5" aria-hidden="true" />
+                    {item.label}
+                  </TabsTrigger>
+                );
+              })}
             </TabsList>
             <TabsContent value="overview" className="mt-0">
-              <OverviewTab summary={activeSummary} meta={meta} />
+              <motion.div
+                key="overview"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+              >
+                <OverviewTab summary={activeSummary} meta={meta} />
+              </motion.div>
             </TabsContent>
             <TabsContent value="detection" className="mt-0">
-              <DetectionTab summary={activeSummary} meta={meta} />
+              <motion.div
+                key="detection"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+              >
+                <DetectionTab summary={activeSummary} meta={meta} />
+              </motion.div>
             </TabsContent>
             <TabsContent value="false-denial" className="mt-0">
-              <FalseDenialTab summary={activeSummary} meta={meta} />
+              <motion.div
+                key="false-denial"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+              >
+                <FalseDenialTab summary={activeSummary} meta={meta} />
+              </motion.div>
             </TabsContent>
             <TabsContent value="latency" className="mt-0">
-              <LatencyTab summary={activeSummary} meta={meta} />
+              <motion.div
+                key="latency"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+              >
+                <LatencyTab summary={activeSummary} meta={meta} />
+              </motion.div>
             </TabsContent>
             <TabsContent value="token-size" className="mt-0">
-              <TokenTab summary={activeSummary} meta={meta} />
+              <motion.div
+                key="token-size"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+              >
+                <TokenTab summary={activeSummary} meta={meta} />
+              </motion.div>
             </TabsContent>
             <TabsContent value="adaptive" className="mt-0">
-              <AdaptiveTab summary={activeSummary} meta={meta} />
+              <motion.div
+                key="adaptive"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+              >
+                <AdaptiveTab summary={activeSummary} meta={meta} />
+              </motion.div>
             </TabsContent>
             <TabsContent value="capabilities" className="mt-0">
-              <CapabilitiesTab summary={activeSummary} meta={meta} />
+              <motion.div
+                key="capabilities"
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+              >
+                <CapabilitiesTab summary={activeSummary} meta={meta} />
+              </motion.div>
             </TabsContent>
           </Tabs>
         </div>

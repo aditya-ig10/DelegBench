@@ -98,7 +98,7 @@ export const SECURITY_SCORE_FORMULA =
   "security = 0.5 × detection(in-scope) + 0.5 × (1 − false denial)";
 
 export const SECURITY_SCORE_DESCRIPTION =
-  "Derived only from recorded metrics. In-scope detection uses pooled TP ÷ attacks for attack classes whose required defense capability the system claims; false denial uses FP ÷ benign requests. A rate that is N/A makes the score N/A — it is never treated as 0 or 1.";
+  "Derived only from recorded metrics. In-scope detection uses pooled TP ÷ attacks for attack classes whose required defense capability the system claims; false denial uses FP ÷ benign requests. A rate that is N/A makes the score N/A; it is never treated as 0 or 1.";
 
 const CATEGORICAL_COLORS = [
   "var(--cat-1)",
