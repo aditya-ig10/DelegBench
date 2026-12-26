@@ -9,14 +9,13 @@ export function NotFoundPage() {
   return (
     <>
       <PageHeader
-        kicker="404 · unknown route"
         title="Surface not found"
-        description="That route is not part of the DelegBench control room."
+        description="That route does not exist in DelegBench."
       />
       <EmptyState
         icon={FileQuestion}
         title="No such surface"
-        description="Use the sidebar or the command palette (Ctrl/⌘ K) to jump to a known module."
+        description="Use the sidebar or press Cmd/Ctrl+K to jump to a page."
         action={
           <Button asChild size="sm" variant="outline">
             <Link to="/">
