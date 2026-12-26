@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
+import { useState, type ReactNode } from "react";
 
 import { createQueryClient } from "@/api/query-client";
 import { Toaster } from "@/components/ui/sonner";
@@ -14,10 +15,12 @@ export function AppProviders({ children, queryClient }: AppProvidersProps) {
   const [client] = useState(() => queryClient ?? createQueryClient());
   return (
     <ThemeProvider>
-      <QueryClientProvider client={client}>
-        {children}
-        <Toaster position="bottom-right" />
-      </QueryClientProvider>
+      <MotionConfig reducedMotion="user">
+        <QueryClientProvider client={client}>
+          {children}
+          <Toaster position="bottom-right" />
+        </QueryClientProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }

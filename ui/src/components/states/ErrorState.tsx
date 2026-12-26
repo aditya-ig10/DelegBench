@@ -28,20 +28,14 @@ export function ErrorState({
       variant="destructive"
       role="alert"
       data-testid="error-state"
-      className={cn("border-destructive/45 bg-destructive/5", className)}
+      className={cn("rounded-lg border-destructive/40 bg-card", className)}
     >
       <TriangleAlert className="size-4" aria-hidden="true" />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>
         <p className="text-sm">{detail ?? "Something went wrong."}</p>
         {onRetry ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onRetry}
-            className="mt-2 h-7 bg-background/60"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-2 h-8">
             <RotateCw className="size-3.5" aria-hidden="true" />
             {retryLabel}
           </Button>

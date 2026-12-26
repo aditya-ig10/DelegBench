@@ -1,19 +1,13 @@
-import { ChevronRight, Search } from "lucide-react";
+import { motion } from "framer-motion";
+import { Search } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
+import { EASE_PREMIUM } from "@/components/motion";
 import { ConnectionStatus } from "@/components/shell/ConnectionStatus";
 import { RunSelector } from "@/components/shell/RunSelector";
 import { SimulatedBadge } from "@/components/shell/SimulatedBadge";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { findNavItem } from "@/lib/navigation";
 import { useUiStore } from "@/stores/ui-store";
@@ -21,31 +15,28 @@ import { useUiStore } from "@/stores/ui-store";
 export function TopBar() {
   const location = useLocation();
   const nav = findNavItem(location.pathname);
+  const Icon = nav?.icon;
   const setCommandOpen = useUiStore((state) => state.setCommandOpen);
 
   return (
     <header
       data-testid="top-bar"
-      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1.5 border-b border-border/80 bg-background/85 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 sm:gap-2 sm:px-4"
+      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur-md sm:px-6"
     >
       <SidebarTrigger className="size-8 shrink-0" />
-      <Separator orientation="vertical" className="mx-0.5 hidden h-5 lg:block" />
-      <Breadcrumb className="hidden min-w-0 lg:block">
-        <BreadcrumbList>
-          <BreadcrumbItem className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground">
-            DELEGBENCH
-          </BreadcrumbItem>
-          <BreadcrumbSeparator>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-          </BreadcrumbSeparator>
-          <BreadcrumbItem>
-            <BreadcrumbPage className="truncate text-xs font-medium text-foreground">
-              {nav?.title ?? "Not found"}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.28, ease: EASE_PREMIUM }}
+        className="hidden min-w-0 items-center gap-2 sm:flex"
+      >
+        {Icon ? <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
+        <span className="truncate text-sm font-medium text-foreground">
+          {nav?.title ?? "Not found"}
+        </span>
+      </motion.div>
+      <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
         <RunSelector />
         <ConnectionStatus />
         <SimulatedBadge />

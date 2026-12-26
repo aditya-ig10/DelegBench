@@ -1,10 +1,10 @@
+import { motion } from "framer-motion";
+import { Command, Keyboard, PanelLeft } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  Command,
-  Keyboard,
-  PanelLeft,
-} from "lucide-react";
 
+import { SPRING_TACTILE } from "@/components/motion";
+
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import {
   Sidebar,
   SidebarContent,
@@ -20,21 +20,21 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { NAV_ITEMS, findNavItem } from "@/lib/navigation";
+import { NAV_GROUPS, NAV_ITEMS, findNavItem } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 import { useUiStore } from "@/stores/ui-store";
 
 function BrandMark() {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-md border border-vdap/45 bg-vdap/10 text-vdap"
+      className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"
     >
-      <svg viewBox="0 0 24 24" fill="none" className="size-4.5" stroke="currentColor" strokeWidth="1.6">
-        <circle cx="5.5" cy="6" r="2.25" />
-        <circle cx="18.5" cy="12" r="2.25" />
-        <circle cx="5.5" cy="18" r="2.25" />
-        <path d="M7.6 7.2 16.4 11M16.4 13 7.6 16.8" strokeLinecap="round" />
+      <svg viewBox="0 0 24 24" fill="none" className="size-4" stroke="currentColor" strokeWidth="2.2">
+        <circle cx="6" cy="6.5" r="2.2" />
+        <circle cx="18" cy="12" r="2.2" />
+        <circle cx="6" cy="17.5" r="2.2" />
+        <path d="M8.2 7.5 15.8 11M15.8 13 8.2 16.5" strokeLinecap="round" />
       </svg>
     </span>
   );
@@ -55,73 +55,80 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" data-testid="app-sidebar">
-      <SidebarHeader className="gap-2 px-3 py-3">
+      <SidebarHeader className="flex h-14 justify-center px-3.5 py-0">
         <Link
           to="/"
           onClick={closeMobile}
-          className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="flex items-center gap-2.5 rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <BrandMark />
-          <span className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">
-              DelegBench
-            </span>
-            <span className="truncate font-mono text-[10px] uppercase tracking-[0.16em] text-sidebar-foreground/80">
-              delegation control room
-            </span>
+          <span className="truncate font-display text-[17px] font-semibold tracking-tight text-foreground group-data-[collapsible=icon]:hidden">
+            DelegBench
           </span>
         </Link>
       </SidebarHeader>
-      <SidebarSeparator />
-      <SidebarContent>
-        <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="font-mono text-[10px] uppercase tracking-[0.16em]">
-            Surfaces
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = active?.path === item.path;
-                return (
-                  <SidebarMenuItem key={item.path}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive}
-                      tooltip={`${item.title} · ${item.code}`}
-                      className="h-8 gap-2.5"
-                    >
-                      <Link
-                        to={item.path}
-                        onClick={closeMobile}
-                        aria-current={isActive ? "page" : undefined}
-                      >
-                        <Icon className="size-4" aria-hidden="true" />
-                        <span className="truncate">{item.title}</span>
-                        <span className="ml-auto font-mono text-[10px] tracking-wider text-sidebar-foreground/80 group-data-[collapsible=icon]:hidden">
-                          {item.code}
-                        </span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarSeparator className="mx-0 w-full" />
+      <SidebarContent className="gap-1 py-2">
+        {NAV_GROUPS.map((group) => {
+          const items = NAV_ITEMS.filter((item) => item.group === group);
+          return (
+            <SidebarGroup key={group} className="px-2.5 py-1.5">
+              <SidebarGroupLabel className="px-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                {group}
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-0.5">
+                  {items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = active?.path === item.path;
+                    return (
+                      <SidebarMenuItem key={item.path}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={isActive}
+                          tooltip={item.title}
+                          className={cn(
+                            "relative h-8.5 gap-2.5 rounded-md px-2.5 text-[13px]",
+                            isActive
+                              ? "font-semibold text-foreground"
+                              : "font-normal text-sidebar-foreground hover:text-foreground",
+                          )}
+                        >
+                          <Link
+                            to={item.path}
+                            onClick={closeMobile}
+                            aria-current={isActive ? "page" : undefined}
+                          >
+                            {isActive ? (
+                              <motion.span
+                                layoutId="sidebar-active-indicator"
+                                aria-hidden="true"
+                                transition={SPRING_TACTILE}
+                                className="absolute inset-y-2 left-0.5 w-0.5 rounded-full bg-primary"
+                              />
+                            ) : null}
+                            <Icon
+                              className={cn(
+                                "size-4 shrink-0",
+                                isActive ? "text-primary" : "text-muted-foreground",
+                              )}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          );
+        })}
       </SidebarContent>
       <SidebarSeparator />
-      <SidebarFooter className="gap-2 p-2">
-        <div className="flex flex-col gap-1 rounded-md border border-sidebar-border bg-background/35 px-2.5 py-2 text-[11px] leading-snug text-sidebar-foreground/85 group-data-[collapsible=icon]:hidden">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-sidebar-foreground/80">
-            Simulation only
-          </span>
-          <span>Keys live in memory. Not production.</span>
-          <span className="font-mono text-[10px] text-sidebar-foreground/80">
-            ui 0.1.0 · contracts 1.0.0
-          </span>
-        </div>
-        <SidebarMenu>
+      <SidebarFooter className="gap-0.5 p-2.5">
+        <SidebarMenu className="gap-0.5">
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Command palette (Ctrl/⌘ K)"
@@ -129,9 +136,9 @@ export function AppSidebar() {
                 closeMobile();
                 setCommandOpen(true);
               }}
-              className="h-8 gap-2.5"
+              className="h-8 gap-2.5 rounded-md px-2.5 text-[13px] text-sidebar-foreground"
             >
-              <Command className="size-4" aria-hidden="true" />
+              <Command className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>Command</span>
               <KbdGroup className="ml-auto group-data-[collapsible=icon]:hidden">
                 <Kbd>⌘</Kbd>
@@ -146,20 +153,22 @@ export function AppSidebar() {
                 closeMobile();
                 setShortcutsOpen(true);
               }}
-              className="h-8 gap-2.5"
+              className="h-8 gap-2.5 rounded-md px-2.5 text-[13px] text-sidebar-foreground"
             >
-              <Keyboard className="size-4" aria-hidden="true" />
+              <Keyboard className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>Shortcuts</span>
               <Kbd className="ml-auto group-data-[collapsible=icon]:hidden">?</Kbd>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip={state === "collapsed" ? "Expand sidebar (Ctrl/⌘ B)" : "Collapse sidebar (Ctrl/⌘ B)"}
+              tooltip={
+                state === "collapsed" ? "Expand sidebar (Ctrl/⌘ B)" : "Collapse sidebar (Ctrl/⌘ B)"
+              }
               onClick={toggleSidebar}
-              className="h-8 gap-2.5"
+              className="h-8 gap-2.5 rounded-md px-2.5 text-[13px] text-sidebar-foreground"
             >
-              <PanelLeft className="size-4" aria-hidden="true" />
+              <PanelLeft className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{state === "collapsed" ? "Expand" : "Collapse"}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
