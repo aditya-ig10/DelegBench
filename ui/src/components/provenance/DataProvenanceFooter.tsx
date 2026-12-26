@@ -1,5 +1,3 @@
-import { ShieldAlert } from "lucide-react";
-
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -52,23 +50,14 @@ function formatGeneratedAt(generatedAt: string | null | undefined): string | nul
 interface ProvenanceItemProps {
   label: string;
   value: string;
-  mono?: boolean;
   title?: string;
 }
 
-function ProvenanceItem({ label, value, mono = false, title }: ProvenanceItemProps) {
+function ProvenanceItem({ label, value, title }: ProvenanceItemProps) {
   return (
-    <div className="inline-flex min-w-0 items-baseline gap-1.5">
-      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-        {label}
-      </dt>
-      <dd
-        className={cn(
-          "break-all text-foreground/90",
-          mono && "font-mono text-[11px] tabular-nums",
-        )}
-        title={title}
-      >
+    <div className="inline-flex min-w-0 items-baseline gap-1">
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
+      <dd className="break-all font-mono text-[11px] tabular-nums text-foreground" title={title}>
         {value}
       </dd>
     </div>
@@ -96,24 +85,19 @@ export function DataProvenanceFooter({
       aria-label="Data provenance"
       data-testid="data-provenance-footer"
       className={cn(
-        "flex flex-col gap-2 border-t border-border/70 pt-3 text-[11px] leading-relaxed text-muted-foreground",
+        "flex flex-col gap-1.5 border-t border-border pt-2.5 text-[11px] text-muted-foreground",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        <dl className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
-          <ProvenanceItem label="run" value={runId} mono />
-          <ProvenanceItem label="seed" value={seedText ?? "—"} mono />
-          <ProvenanceItem label="n" value={nText} mono />
-          <ProvenanceItem
-            label="commit"
-            value={formatCommit(commit)}
-            mono
-            title={commit ?? undefined}
-          />
-          {source ? <ProvenanceItem label="source" value={source} mono /> : null}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <dl className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+          <ProvenanceItem label="run" value={runId} />
+          <ProvenanceItem label="seed" value={seedText ?? "—"} />
+          <ProvenanceItem label="n" value={nText} />
+          <ProvenanceItem label="commit" value={formatCommit(commit)} title={commit ?? undefined} />
+          {source ? <ProvenanceItem label="source" value={source} /> : null}
           {generatedText ? (
-            <ProvenanceItem label="generated" value={generatedText} mono title={generatedAt ?? undefined} />
+            <ProvenanceItem label="generated" value={generatedText} title={generatedAt ?? undefined} />
           ) : null}
         </dl>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -121,7 +105,7 @@ export function DataProvenanceFooter({
             <Badge
               variant="outline"
               data-testid="provenance-demo-badge"
-              className="h-5 border-warn/60 bg-warn/10 px-1.5 font-mono text-[10px] tracking-wider text-foreground"
+              className="h-5 rounded-md border-warn/50 px-1.5 font-mono text-[10px] tracking-wider text-foreground"
             >
               DEMO SEED
             </Badge>
@@ -130,26 +114,24 @@ export function DataProvenanceFooter({
             <Badge
               variant="outline"
               data-testid="provenance-simulated-badge"
-              className="h-5 border-border px-1.5 font-mono text-[10px] tracking-wider text-foreground"
+              className="h-5 gap-1 rounded-md border-border px-1.5 font-mono text-[10px] tracking-wider text-muted-foreground"
             >
-              <ShieldAlert className="size-3 text-warn" aria-hidden="true" />
+              <span className="size-1.5 rounded-full bg-warn" aria-hidden="true" />
               SIMULATED
             </Badge>
           ) : (
             <Badge
               variant="destructive"
               data-testid="provenance-simulated-badge"
-              className="h-5 px-1.5 font-mono text-[10px] tracking-wider"
+              className="h-5 rounded-md px-1.5 font-mono text-[10px] tracking-wider"
             >
-              <ShieldAlert className="size-3" aria-hidden="true" />
               NOT SIMULATED
             </Badge>
           )}
         </div>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Simulation only — keys live in memory, not production. Figures are rendered from recorded
-        run data.
+        Simulation only, keys live in memory, not production.
       </p>
     </footer>
   );
