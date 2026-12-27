@@ -43,7 +43,7 @@ def _oqs() -> Any:
     if _oqs_module is None:
         try:
             _oqs_module = importlib.import_module("oqs")
-        except Exception as exc:  # pragma: no cover - depends on host toolchain
+        except (Exception, SystemExit) as exc:  # pragma: no cover - depends on host toolchain
             raise BackendUnavailableError(
                 f"liboqs-python is not importable: {type(exc).__name__}: {exc}"
             ) from exc
