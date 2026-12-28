@@ -302,7 +302,7 @@ export function AttackLabPanel() {
           launchError={createRun.error}
         />
 
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto xl:pr-1">
           <Card className="gap-0 py-0">
             <CardHeader className="border-b border-border/70 px-4 py-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
