@@ -77,7 +77,7 @@ const OVERALL_META: Record<
     iconClass: "text-deny",
   },
   incomplete: {
-    label: "Partially verified — hybrid requires both halves",
+    label: "Partially verified: hybrid requires both halves",
     icon: AlertTriangle,
     boxClass: "border-warn/60 bg-warn/10",
     iconClass: "text-warn",
@@ -358,11 +358,11 @@ export function SignatureLab({ suite, suitesPending = false }: SignatureLabProps
       <div className="space-y-4 px-4 py-4">
         <Alert className="border-border/80 bg-muted/20">
           <ShieldAlert className="size-4 text-warn" aria-hidden="true" />
-          <AlertTitle>Simulation only — lab keys live in API memory</AlertTitle>
+          <AlertTitle>Simulation only: lab keys live in API memory</AlertTitle>
           <AlertDescription>
             Keypairs are generated per request in the API process, held in memory for this lab
             session only, and never persisted. Secret keys are never returned to the browser.
-            Verification below runs on the returned public key, signed message and signature — it is
+            Verification below runs on the returned public key, signed message and signature; it is
             not production cryptography.
           </AlertDescription>
         </Alert>
@@ -603,12 +603,12 @@ export function SignatureLab({ suite, suitesPending = false }: SignatureLabProps
                 </div>
               </div>
               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Verification-side demonstration — the signed blob is not re-issued. A hybrid
+                Verification-side demonstration; the signed blob is not re-issued. A hybrid
                 signature is accepted only when both component signatures verify, so switching
                 either half off mirrors a verifier that would accept a single component and must
                 fail (downgrade rejection). The browser bundle can verify the ML-DSA-65 half; the
                 Ed25519 half is reported as unavailable because no Ed25519 verifier is exported by
-                the installed @noble/post-quantum and @noble/curves is not installed — DelegBench
+                the installed @noble/post-quantum and @noble/curves is not installed, so DelegBench
                 does not hand-roll cryptography. With both halves enabled the result is therefore
                 “partially verified”, never a fake full pass.
               </p>
