@@ -632,7 +632,7 @@ export function BenchmarkChartsView({ result }: { result: PqcBenchmarkResult }) 
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartFrame
-          title="Suite sizes — pk / sk / sig"
+          title="Suite sizes: pk / sk / sig"
           description="Byte sizes returned by the benchmark for each suite's public key, secret key and signature."
           provenance={benchmarkProvenance(result, "size comparison")}
         >
@@ -684,7 +684,7 @@ export function BenchmarkChartsView({ result }: { result: PqcBenchmarkResult }) 
         </ChartFrame>
 
         <ChartFrame
-          title={`Suite timings — keygen / sign / verify (${timingStat})`}
+          title={`Suite timings: keygen / sign / verify (${timingStat})`}
           description="Bar values are milliseconds converted from the returned nanoseconds. p99 is the default view; median uses the returned median_ns."
           provenance={benchmarkProvenance(result, "timing comparison")}
           actions={
