@@ -333,7 +333,7 @@ export function AdaptiveCurveCard({
           <div className="flex items-start gap-2 rounded-md border border-border/70 bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
             <Clock3 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
             <p className="leading-relaxed">
-              Run is {runStatus}. Waiting for completion — adaptive attempts are not included in the
+              Run is {runStatus}. Waiting for completion; adaptive attempts are not included in the
               SSE attempt events or decision records, so the curve appears here only after{" "}
               <span className="font-mono">summary.json</span> is written.
             </p>
