@@ -472,8 +472,8 @@ describe("BenchmarkPanel", () => {
 
     // Summary header + one provenance footer per chart frame.
     expect(screen.getAllByText(result.benchmark_id)).toHaveLength(6);
-    expect(screen.getByText("Suite sizes — pk / sk / sig")).toBeInTheDocument();
-    expect(screen.getByText("Suite timings — keygen / sign / verify (p99)")).toBeInTheDocument();
+    expect(screen.getByText("Suite sizes: pk / sk / sig")).toBeInTheDocument();
+    expect(screen.getByText("Suite timings: keygen / sign / verify (p99)")).toBeInTheDocument();
     expect(screen.getByText("Token growth by chain depth")).toBeInTheDocument();
     expect(screen.getByText("Per-hop token delta by depth")).toBeInTheDocument();
     expect(screen.getByText("KEM transport · x25519-mlkem768")).toBeInTheDocument();
@@ -514,9 +514,9 @@ describe("BenchmarkPanel", () => {
     const timingFrame = frames[1]!;
     await user.click(within(timingFrame).getByText("median"));
     expect(
-      await screen.findByText("Suite timings — keygen / sign / verify (median)"),
+      await screen.findByText("Suite timings: keygen / sign / verify (median)"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Suite timings — keygen / sign / verify (p99)")).not.toBeInTheDocument();
+    expect(screen.queryByText("Suite timings: keygen / sign / verify (p99)")).not.toBeInTheDocument();
   });
 
   it("shows an error state with retry when POST /pqc/benchmark fails and renders no charts", async () => {

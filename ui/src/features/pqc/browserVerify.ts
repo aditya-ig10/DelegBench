@@ -441,7 +441,7 @@ export function verifySignedMessage(request: BrowserVerifyRequest): BrowserVerif
   } else if (failedChecks.length > 0) {
     overall = "failed";
     const first = failedChecks[0]!;
-    summary = `Verification failed: ${first.algorithm} — ${first.detail}`;
+    summary = `Verification failed: ${first.algorithm} (${first.detail})`;
   } else if (skippedChecks.length > 0) {
     overall = "failed";
     const first = skippedChecks[0]!;
