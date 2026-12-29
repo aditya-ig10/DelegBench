@@ -499,3 +499,32 @@ agent assumption that affects interpretation goes here.
   (5 tables, 14 SVG figures, 3 documents; all SVG parsed); exact root `REPRODUCE.md` quick
   commands passed from a fresh temporary git clone with `uv sync --locked`; `make lint`,
   `make test` (772 pytest passed, 1 skipped; 210 vitest passed) and `make gen-types` clean.
+
+## W8 — N21 (Integrity audit)
+
+- **D21.1 Initial audit FAIL and routing (item 9)**: The first N21 pass found that
+  `docs/threats_to_validity.md` and the generated per-run `THREATS_TO_VALIDITY.md` only
+  asserted that VDAP losses would be reported, without listing actual losses. The auditor
+  routed this back to N20 instead of marking the item PASS. N20 follow-up commit `20b3557`
+  adds `docs/threats_to_validity.md` §8 with observed clean-run latency/token-size losses
+  and caveats, and adds `_vdap_loss_lines` to `harness/export.py` so every per-run report
+  derives latency, token-size, detection, false-denial, audit and adaptive losses from its
+  own `summary.json`. Re-audit passed; no open FAIL remains.
+- **D21.2 Clean-clone evidence correction**: During N21, the earlier N20 temporary clone was
+  found to have `git_dirty=true` at commit `95ca288`, so it was not accepted as clean
+  evidence. A true fresh clone at `982dab5` ran `uv sync --locked`, the documented quick run
+  (`run-20261226T145954Z-d5a70b00`, 1071 decisions, 7 systems, `git_dirty=false`) and report
+  (5 tables, 14 SVG figures, 3 documents). The corrected clean clone is used as audit
+  evidence; the later exporter regenerated the loss section over that bundle.
+- **D21.3 Final audit result**: `docs/AUDIT.md` lists all ten checklist items with evidence;
+  all **10/10 PASS** after D21.1. Evidence: import-lint 18 passed (oracle and attacks
+  independent); `attacks-frozen` at `0e020c3` with no tracked attack changes since; UI
+  no-hardcoded-chart-data 4 passed and docs/export metrics provenance checked; sanity matrix
+  8/8 broken variants with 100-point targeted drops; determinism/sanity/export targeted 63
+  passed; reimplementation true systems (`rfc8693`, `a1`, `aip_reimpl`) badged in UI, exports
+  and docs; 19 results bundles have valid `env.json` with 19 pinned libraries; crypto uses
+  vetted libraries only; losses are now documented and dynamically exported; perfect-score
+  credibility explanation present with N14.
+- **D21.4 Verification**: `make lint`, `make test` and `make gen-types` (clean diff) green;
+  full pytest **774 passed, 1 skipped**; Vitest **22 files / 210 tests passed**. Work remains
+  committed locally only; never push.
