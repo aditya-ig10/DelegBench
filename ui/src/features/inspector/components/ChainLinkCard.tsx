@@ -354,7 +354,7 @@ export function ChainLinkCard({ link, failing }: ChainLinkCardProps) {
               </span>
             </p>
           ) : isRoot ? (
-            <p className="text-muted-foreground">Root link — no parent hash reported.</p>
+            <p className="text-muted-foreground">Root link: no parent hash reported.</p>
           ) : (
             <p className="flex items-center gap-1 text-warn">
               <AlertTriangle className="size-3" aria-hidden="true" />

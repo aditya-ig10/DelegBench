@@ -283,7 +283,7 @@ export function TokenInspectorPanel() {
           <div className="space-y-1.5 rounded-md border border-border/70 bg-muted/25 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
             <p className="font-medium text-foreground">Where does the token come from?</p>
             <p>
-              Runs, events, and decision records expose token byte counts only — never serialized
+              Runs, events, and decision records expose token byte counts only, never serialized
               token payloads. Paste base64 produced by an adapter&apos;s{" "}
               <span className="font-mono">serialize()</span> call (for example from a harness script
               or test).
